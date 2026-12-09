@@ -18,20 +18,41 @@ export function pilihGelarAkhir(
   const findTitle = (id: string) => titles.find((t) => t.id === id) ?? titles[0];
 
   if (!menang) {
+    if (run.terkenaAudit) {
+      return findTitle('rt_tumbang_audit');
+    }
+    if (run.utangPolitik.length >= 3) {
+      return findTitle('rt_terlalu_banyak_utang');
+    }
+    if (run.kas < 0) {
+      return findTitle('rt_bangkrut_kas');
+    }
     if (suaraPemain < 40 || run.jumlahHoaksDibiarkan >= 3) {
       return findTitle('rt_dikudeta_wa');
+    }
+    if (suaraPemain >= 45) {
+      return findTitle('rt_ditinggal_faksi');
     }
     return findTitle('rt_lengser');
   }
 
   const musuhTokoh = run.tokohKunci.filter((t) => t.loyalitas < 35).length;
   const pernahSuap = run.utangPolitik.length > 0 || run.jumlahPenggelapan > 0;
+  const proyekSelesai = run.proyek.filter((p) => p.status === 'selesai').length;
   const suapDeveloper = run.utangPolitik.some(
     (u) => u.pemberi.toLowerCase().includes('kontraktor') && u.status === 'dipenuhi'
   );
+  const avgAman =
+    run.blokWarga.reduce((a, b) => a + b.tingkatKeamanan, 0) / (run.blokWarga.length || 1);
+  const avgBersih =
+    run.blokWarga.reduce((a, b) => a + b.tingkatKebersihan, 0) / (run.blokWarga.length || 1);
+  const faksiKos = run.faksi.find((f) => f.id === 'faksi_kos')?.dukungan ?? 0;
 
   if (run.kepercayaan >= 80 && !pernahSuap) {
     return findTitle('rt_paling_dicintai');
+  }
+  if (proyekSelesai >= 5) {
+    return findTitle('rt_arsitek_kampung');
   }
   if (suapDeveloper) {
     return findTitle('rt_titipan_developer');
@@ -39,11 +60,50 @@ export function pilihGelarAkhir(
   if (run.kas >= 5_000_000 && run.utangPolitik.length >= 1) {
     return findTitle('rt_sultan');
   }
+  if (run.jumlahPenggelapan >= 1 && !run.terkenaAudit) {
+    return findTitle('rt_licin_tapi_lolos');
+  }
   if (gayaDominan === 'tegas' && musuhTokoh >= 2) {
     return findTitle('rt_tangan_besi');
   }
   if (gayaDominan === 'idealis' && !pernahSuap && run.kas < 2_500_000) {
     return findTitle('rt_anti_mainstream');
+  }
+  if (run.reputasiRW >= 75) {
+    return findTitle('rt_kesayangan_rw');
+  }
+  if (faksiKos >= 68) {
+    return findTitle('rt_sahabat_anak_kos');
+  }
+  if (avgAman >= 72) {
+    return findTitle('rt_panglima_ronda');
+  }
+  if (avgBersih >= 72) {
+    return findTitle('rt_pejuang_bersih');
+  }
+  if (!pernahSuap && run.kas >= 3_000_000) {
+    return findTitle('rt_bendahara_ketat');
+  }
+  if (gayaDominan === 'bijak') {
+    return findTitle('rt_diplomat_kopi');
+  }
+  if (gayaDominan === 'populis') {
+    return findTitle('rt_populis_merakyat');
+  }
+  if (gayaDominan === 'oportunis') {
+    return findTitle('rt_oportunis_ulung');
+  }
+  if (run.latarPemain === 'pensiunan') {
+    return findTitle('rt_pensiunan_kharismatik');
+  }
+  if (run.latarPemain === 'pengusaha') {
+    return findTitle('rt_pengusaha_cerdik');
+  }
+  if (run.latarPemain === 'pekerja_muda') {
+    return findTitle('rt_muda_energik');
+  }
+  if (run.latarPemain === 'ibu_rt') {
+    return findTitle('rt_bunda_lingkungan');
   }
 
   return findTitle('rt_bertahan');

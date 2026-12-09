@@ -1,8 +1,20 @@
 <script lang="ts">
   import type { HasilPemilihan, Run } from '../../engine';
+  import { ambilMomenPalingAbsurd, downloadShareCardPng } from '../shareCard';
   import { gameStore } from '../store';
 
   let { run, hasil }: { run: Run; hasil: HasilPemilihan } = $props();
+  let mengunduh = $state(false);
+  let momenAbsurd = $derived(ambilMomenPalingAbsurd(run));
+
+  async function handleUnduhCard() {
+    mengunduh = true;
+    try {
+      await downloadShareCardPng(run, hasil);
+    } finally {
+      mengunduh = false;
+    }
+  }
 </script>
 
 <div class="flex flex-1 flex-col justify-between p-4">
@@ -69,13 +81,30 @@
         <span class="font-bold capitalize">{hasil.gayaDominan}</span>
       </div>
     </div>
+
+    <div class="mt-3 rounded-xl border border-[#F59E0B]/50 bg-[#FFFBEB] p-2.5 text-xs">
+      <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#B45309]">
+        Momen Paling Absurd
+      </div>
+      <div class="mt-0.5 font-semibold text-[#2B2623]">{momenAbsurd}</div>
+    </div>
   </div>
 
-  <button
-    type="button"
-    onclick={() => gameStore.mulaiRunBaru()}
-    class="mt-4 w-full rounded-xl bg-[#C84B31] py-3 text-sm font-extrabold text-white shadow hover:bg-[#B03E26]"
-  >
-    Main Periode Baru
-  </button>
+  <div class="mt-3 flex gap-2">
+    <button
+      type="button"
+      disabled={mengunduh}
+      onclick={handleUnduhCard}
+      class="flex-1 rounded-xl border-2 border-[#2B2623] bg-[#FAF6EE] py-3 text-xs font-extrabold text-[#2B2623] shadow hover:bg-[#EFE5D1] disabled:opacity-50"
+    >
+      {mengunduh ? 'Menyiapkan...' : '📸 Unduh Share Card PNG'}
+    </button>
+    <button
+      type="button"
+      onclick={() => gameStore.mulaiRunBaru()}
+      class="flex-1 rounded-xl bg-[#C84B31] py-3 text-xs font-extrabold text-white shadow hover:bg-[#B03E26]"
+    >
+      Main Periode Baru
+    </button>
+  </div>
 </div>

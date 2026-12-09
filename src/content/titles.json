@@ -36,10 +36,118 @@
     "menangWajib": false
   },
   {
+    "id": "rt_arsitek_kampung",
+    "nama": "Arsitek Kampung Idaman",
+    "deskripsi": "Berhasil menyelesaikan banyak proyek lingkungan paralel hingga wajah RT berubah drastis.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_licin_tapi_lolos",
+    "nama": "RT Licin Bak Belut",
+    "deskripsi": "Sempat bermain nota ganda dan utang politik, namun tetap lolos di bilik suara warga.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_kesayangan_rw",
+    "nama": "Anak Emas Kelurahan",
+    "deskripsi": "Reputasi RW dan kelurahan menembus 75+ berkat administrasi rapi dan kesiapsiagaan bencana.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_sahabat_anak_kos",
+    "nama": "Bapak/Ibu Kos Sejati",
+    "deskripsi": "Faksi Pendatang & Penghuni Kos mendukung penuh karena kebijakanmu adil bagi perantau.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_panglima_ronda",
+    "nama": "Panglima Siskamling",
+    "deskripsi": "Seluruh blok aman terkendali dari maling dan balap liar hingga akhir masa jabatan.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_diplomat_kopi",
+    "nama": "Diplomat Warung Kopi",
+    "deskripsi": "Menang lewat gaya bijak, merangkul semua faksi tanpa membuat keributan besar.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_populis_merakyat",
+    "nama": "RT Idola Arisan & Lomba",
+    "deskripsi": "Gaya kepemimpinan populis membuat acara warga meriah sepanjang tahun.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_bendahara_ketat",
+    "nama": "Penjaga Brankas RT",
+    "deskripsi": "Kas akhir sangat sehat tanpa suap maupun korupsi sedikit pun.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_pejuang_bersih",
+    "nama": "Duta Kebersihan & Got",
+    "deskripsi": "Kebersihan seluruh blok terjaga tinggi dan lolos dari krisis musim hujan.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_pensiunan_kharismatik",
+    "nama": "Sesepuh Pengayom",
+    "deskripsi": "Berbekal pengalaman pensiunan, kamu menenangkan konflik warga dengan kepala dingin.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_pengusaha_cerdik",
+    "nama": "CEO Lingkungan RT",
+    "deskripsi": "Mengelola kas RT layaknya perusahaan sehat dengan arus kas positif.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_muda_energik",
+    "nama": "Kapten Muda Anti-Mager",
+    "deskripsi": "Stamina tinggi menggerakkan Karang Taruna dan warga menyelesaikan puluhan laporan.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_bunda_lingkungan",
+    "nama": "Penggerak Posyandu & Warga",
+    "deskripsi": "Ketelitian mengurus kesehatan, gizi, dan kebersihan membuahkan kemenangan meyakinkan.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_oportunis_ulung",
+    "nama": "Politisi Gang Sempit",
+    "deskripsi": "Menang lewat manuver oportunis dan kompromi taktis di saat-saat genting.",
+    "menangWajib": true
+  },
+  {
     "id": "rt_bertahan",
     "nama": "Ketua RT Bertahan",
     "deskripsi": "Berhasil melewati 48 minggu penuh drama tetangga dan kembali dipercaya warga untuk periode berikutnya.",
     "menangWajib": true
+  },
+  {
+    "id": "rt_tumbang_audit",
+    "nama": "Tersandung Audit RW",
+    "deskripsi": "Kalah pemilihan setelah skandal pembukuan ganda terbongkar oleh bendahara RW.",
+    "menangWajib": false
+  },
+  {
+    "id": "rt_bangkrut_kas",
+    "nama": "RT Defisit Berkelanjutan",
+    "deskripsi": "Kalah dengan kas RT minus dan tunggakan biaya rutin yang menumpuk.",
+    "menangWajib": false
+  },
+  {
+    "id": "rt_ditinggal_faksi",
+    "nama": "Kehilangan Dukungan Faksi",
+    "deskripsi": "Kalah tipis karena gagal menjaga keseimbangan suara antara warga lama dan penghuni kos.",
+    "menangWajib": false
+  },
+  {
+    "id": "rt_terlalu_banyak_utang",
+    "nama": "Terlilit Utang Budi",
+    "deskripsi": "Terlalu banyak menerima dana pelicin hingga warga kehilangan kepercayaan di hari pemilihan.",
+    "menangWajib": false
   },
   {
     "id": "rt_lengser",

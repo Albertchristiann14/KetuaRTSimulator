@@ -147,7 +147,7 @@ export function getCalendarContent(): CalendarMonth[] {
 
 export function getTitlesContent(): TitleDef[] {
   if (!cachedTitles) {
-    cachedTitles = z.array(TitleDefSchema).min(6).parse(titlesRaw);
+    cachedTitles = z.array(TitleDefSchema).min(25).parse(titlesRaw);
   }
   return cachedTitles;
 }
