@@ -231,9 +231,9 @@ function createInitialStore() {
         showToast(err instanceof Error ? err.message : 'Gagal memproses mark-up kas');
       }
     },
-    async mulaiRunBaru(seedInput?: string) {
+    async mulaiRunBaru(seedInput?: string, latarPemain?: string) {
       const seed = seedInput?.trim() || `rt-${Math.floor(Math.random() * 999999)}`;
-      const fresh = buatRunBaru(seed);
+      const fresh = buatRunBaru(seed, { latarPemain });
       state.update((s) => ({
         ...s,
         run: fresh,

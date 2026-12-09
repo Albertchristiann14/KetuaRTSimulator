@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getBackgroundsContent } from '../../engine';
   import { gameStore } from '../store';
 
   let {
@@ -9,6 +10,8 @@
     ukuranTeks: 'normal' | 'besar';
   } = $props();
 
+  const backgrounds = getBackgroundsContent();
+  let latarDipilih = $state(backgrounds[0].id);
   let seedBaru = $state('');
   let importText = $state('');
   let exportText = $state('');
@@ -68,6 +71,29 @@
         <p class="mt-0.5 text-[11px] text-[#6B5F55]">
           Seed saat ini: <code class="rounded bg-[#EFE5D1] px-1 font-mono">{seedSaatIni}</code>
         </p>
+
+        <div class="mt-2 space-y-1.5">
+          <div class="text-[11px] font-bold text-[#5C534B]">Pilih Latar Belakang Awal:</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            {#each backgrounds as bg}
+              <button
+                type="button"
+                onclick={() => (latarDipilih = bg.id)}
+                class="rounded-lg border px-2 py-1.5 text-left text-[11px] {latarDipilih === bg.id
+                  ? 'border-[#C84B31] bg-[#FFF5F2] font-bold text-[#C84B31]'
+                  : 'border-[#D9CBB3] bg-[#FAF6EE] text-[#2B2623]'}"
+              >
+                {bg.nama}
+              </button>
+            {/each}
+          </div>
+          {#each backgrounds.filter((b) => b.id === latarDipilih) as selected}
+            <div class="rounded-lg bg-[#FAF6EE] px-2 py-1 text-[10px] text-[#5C534B]">
+              ✨ {selected.perk}
+            </div>
+          {/each}
+        </div>
+
         <div class="mt-2 flex gap-2">
           <input
             type="text"
@@ -77,7 +103,7 @@
           />
           <button
             type="button"
-            onclick={() => gameStore.mulaiRunBaru(seedBaru)}
+            onclick={() => gameStore.mulaiRunBaru(seedBaru, latarDipilih)}
             class="rounded-lg bg-[#C84B31] px-3 py-1.5 font-bold text-white hover:bg-[#B03E26]"
           >
             Mulai

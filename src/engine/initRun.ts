@@ -1,4 +1,4 @@
-import { getArchetypesContent, getProjectsContent } from './contentLoader';
+import { getArchetypesContent, getBackgroundsContent, getProjectsContent } from './contentLoader';
 import { createRng } from './rng';
 import {
   BlokWarga,
@@ -40,10 +40,16 @@ export function initRun(seed: string, options: InitRunOptions = {}): Run {
     kepuasan: clamp(b.kepuasan + rng.int(-3, 3), 25, 85),
   }));
 
-  const faksi: Faksi[] = content.faksiTemplate.map((f) => ({
-    ...f,
-    dukungan: clamp(f.dukungan + rng.int(-3, 3), 20, 80),
-  }));
+  const latarId = options.latarPemain ?? 'pensiunan';
+  const latarDef = getBackgroundsContent().find((b) => b.id === latarId);
+
+  const faksi: Faksi[] = content.faksiTemplate.map((f) => {
+    const bonusLatar = latarDef?.faksiBonus[f.id] ?? 0;
+    return {
+      ...f,
+      dukungan: clamp(f.dukungan + rng.int(-3, 3) + bonusLatar, 20, 85),
+    };
+  });
 
   // Tentukan kandidat lawan politik (biasanya Warga Kritis, Kontraktor, atau Juragan Kos)
   const kandidatLawan = ['Warga Kritis', 'Kontraktor', 'Juragan Kos'];
@@ -137,19 +143,21 @@ export function initRun(seed: string, options: InitRunOptions = {}): Run {
     }
   }
 
+  const energiMaks = 5 + (latarDef?.bonusEnergiMaks ?? 0);
+
   return {
     seed,
     rngState: rng.getState(),
     versiSkema: VERSI_SKEMA_SAAT_INI,
     tipeRT: options.tipeRT ?? 'standar',
-    latarPemain: options.latarPemain ?? 'warga_biasa',
+    latarPemain: latarId,
     bulan: 1,
     minggu: 1,
     mingguKe: 1,
-    kas: 2_500_000,
-    kepercayaan: 52,
-    energi: 5,
-    energiMaks: 5,
+    kas: 2_500_000 + (latarDef?.bonusKas ?? 0),
+    kepercayaan: clamp(52 + (latarDef?.bonusKepercayaan ?? 0), 0, 100),
+    energi: energiMaks,
+    energiMaks,
     reputasiRW: 50,
     skorGaya: {
       bijak: 0,
@@ -188,6 +196,8 @@ export function initRun(seed: string, options: InitRunOptions = {}): Run {
     jumlahHoaksDibiarkan: 0,
     jumlahPenggelapan: 0,
     terkenaAudit: false,
+    jumlahKasusDiabaikan: 0,
+    eventBesarSelesai: [],
     ringkasanTerakhir: null,
     hasilPemilihan: null,
     selesai: false,

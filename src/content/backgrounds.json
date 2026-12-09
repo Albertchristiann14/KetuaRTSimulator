@@ -1,0 +1,54 @@
+[
+  {
+    "id": "pensiunan",
+    "nama": "Pensiunan",
+    "deskripsi": "Disegani warga senior. Modal kas awal lebih tebal dan jago mediasi.",
+    "perk": "+Rp400rb kas awal, Sesepuh +8, +8% sukses kasus sosial & budaya",
+    "bonusKas": 400000,
+    "bonusKepercayaan": 2,
+    "bonusEnergiMaks": 0,
+    "faksiBonus": { "faksi_sesepuh": 8 },
+    "kategoriBonus": ["sosial", "budaya_agama"],
+    "bonusSuksesKategori": 0.08,
+    "bonusKasBulanan": 0
+  },
+  {
+    "id": "pengusaha",
+    "nama": "Pengusaha",
+    "deskripsi": "Punya jaringan modal dan paham arus kas. Pemasukan RT lebih lancar.",
+    "perk": "+Rp900rb kas awal, Muda/Kos +4, +Rp150rb kas usaha tiap bulan",
+    "bonusKas": 900000,
+    "bonusKepercayaan": 0,
+    "bonusEnergiMaks": 0,
+    "faksiBonus": { "faksi_muda": 4, "faksi_kos": 4 },
+    "kategoriBonus": ["administrasi"],
+    "bonusSuksesKategori": 0.05,
+    "bonusKasBulanan": 150000
+  },
+  {
+    "id": "pekerja_muda",
+    "nama": "Mahasiswa / Pekerja Muda",
+    "deskripsi": "Stamina tinggi dan dekat dengan anak kos serta Karang Taruna.",
+    "perk": "Energi Maks 6/minggu, Anak Muda +8 & Penghuni Kos +6",
+    "bonusKas": 0,
+    "bonusKepercayaan": 0,
+    "bonusEnergiMaks": 1,
+    "faksiBonus": { "faksi_muda": 8, "faksi_kos": 6 },
+    "kategoriBonus": ["keamanan"],
+    "bonusSuksesKategori": 0.05,
+    "bonusKasBulanan": 0
+  },
+  {
+    "id": "ibu_rt",
+    "nama": "Ibu Rumah Tangga",
+    "deskripsi": "Paling paham denyut harian gang, Posyandu, dan kebersihan lingkungan.",
+    "perk": "Kepercayaan awal +8, Sesepuh +6, +8% sukses kasus kesehatan & lingkungan",
+    "bonusKas": 150000,
+    "bonusKepercayaan": 8,
+    "bonusEnergiMaks": 0,
+    "faksiBonus": { "faksi_sesepuh": 6 },
+    "kategoriBonus": ["kesehatan", "lingkungan"],
+    "bonusSuksesKategori": 0.08,
+    "bonusKasBulanan": 0
+  }
+]

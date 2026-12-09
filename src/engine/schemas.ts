@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const VERSI_SKEMA_SAAT_INI = 2;
+export const VERSI_SKEMA_SAAT_INI = 3;
 
 export const KategoriKasusSchema = z.enum([
   'sosial',
@@ -333,6 +333,8 @@ export const RunSchema = z.object({
   jumlahHoaksDibiarkan: z.number().int().nonnegative().default(0),
   jumlahPenggelapan: z.number().int().nonnegative().default(0),
   terkenaAudit: z.boolean().default(false),
+  jumlahKasusDiabaikan: z.number().int().nonnegative().default(0),
+  eventBesarSelesai: z.array(z.string()).default([]),
   ringkasanTerakhir: RingkasanMingguSchema.nullable(),
   hasilPemilihan: HasilPemilihanSchema.nullable(),
   selesai: z.boolean(),

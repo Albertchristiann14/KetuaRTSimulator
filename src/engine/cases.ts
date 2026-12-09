@@ -1,4 +1,4 @@
-import { getCalendarByMonth } from './contentLoader';
+import { getBackgroundsContent, getCalendarByMonth } from './contentLoader';
 import { hitungBonusProyekSukses } from './projects';
 import { createRng, RngStream } from './rng';
 import {
@@ -30,7 +30,8 @@ export function hitungPeluangSukses(
   opsi: OpsiKasus,
   tokoh: TokohKunci | undefined,
   rng: RngStream,
-  bonusProyek = 0
+  bonusProyek = 0,
+  bonusLatar = 0
 ): number {
   if (opsi.dasarPeluangSukses >= 1) return 1;
 
@@ -41,6 +42,7 @@ export function hitungPeluangSukses(
 
   const raw =
     opsi.dasarPeluangSukses +
+    bonusLatar +
     relasiTokoh * w2 +
     bonusProyek -
     (kasus.keparahan - 1) * w3 +
@@ -192,7 +194,10 @@ export function selesaikanOpsiKasus(
   const blokTarget = blokWarga.find((b) => b.id === ka.blokTargetId);
 
   const bonusProyek = hitungBonusProyekSukses(state);
-  const peluangSukses = hitungPeluangSukses(def, opsi, tokohUtama, rng, bonusProyek);
+  const latarDef = getBackgroundsContent().find((b) => b.id === state.latarPemain);
+  const bonusLatar =
+    latarDef && latarDef.kategoriBonus.includes(def.kategori) ? latarDef.bonusSuksesKategori : 0;
+  const peluangSukses = hitungPeluangSukses(def, opsi, tokohUtama, rng, bonusProyek, bonusLatar);
   const sukses = rng.chance(peluangSukses);
   const dampak: DampakOpsi = sukses || !opsi.dampakGagal ? opsi.dampakSukses : opsi.dampakGagal;
 

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "event_banjir_besar",
+    "nama": "Banjir Kiriman & Luapan Got",
+    "bulanTarget": 2,
+    "mingguTarget": 3,
+    "deskripsi": "Hujan deras berjam-jam membuat debit air kali naik dan menggenangi gang rendah.",
+    "proyekMitigasi": ["proyek_normalisasi_got", "proyek_sumur_resapan", "proyek_jembatan_kali"],
+    "dampakDasar": { "kas": -300000, "kepercayaan": -3, "reputasiRW": -2, "kebersihanBlok": -4 }
+  },
+  {
+    "id": "event_gelombang_maling",
+    "nama": "Gelombang Maling Akhir Bulan",
+    "bulanTarget": 5,
+    "mingguTarget": 2,
+    "deskripsi": "Komplotan pencuri menyasar lingkungan sekitar saat jam rawan subuh.",
+    "proyekMitigasi": ["proyek_pos_ronda", "proyek_portal_otomatis", "proyek_cctv_perempatan", "proyek_lampu_jalan"],
+    "dampakDasar": { "kas": -200000, "kepercayaan": -3, "reputasiRW": -2, "keamananBlok": -5 }
+  },
+  {
+    "id": "event_wabah_dbd_besar",
+    "nama": "Lonjakan Kasus DBD Wilayah RW",
+    "bulanTarget": 8,
+    "mingguTarget": 2,
+    "deskripsi": "Dinas kesehatan meminta seluruh RT melakukan fogging dan pembersihan serentak.",
+    "proyekMitigasi": ["proyek_bank_sampah", "proyek_gerobak_sampah_baru", "proyek_komposter_rt"],
+    "dampakDasar": { "kas": -250000, "kepercayaan": -3, "reputasiRW": -2, "kebersihanBlok": -4 }
+  },
+  {
+    "id": "event_razia_konflik_lahan",
+    "nama": "Penertiban & Sengketa Batas Lahan Jalan",
+    "bulanTarget": 10,
+    "mingguTarget": 3,
+    "deskripsi": "Tim kecamatan melakukan penertiban bahu jalan dan batas kavling dekat perempatan.",
+    "proyekMitigasi": ["proyek_parkir_terpadu", "proyek_paving_gang", "proyek_gapura_rt"],
+    "dampakDasar": { "kas": -220000, "kepercayaan": -3, "reputasiRW": -3, "kepuasanBlok": -4 }
+  }
+]

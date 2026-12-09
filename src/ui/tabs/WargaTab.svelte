@@ -1,10 +1,30 @@
 <script lang="ts">
+  import { getBackgroundsContent, tentukanGayaDominan } from '../../engine';
   import type { Run } from '../../engine';
 
   let { run }: { run: Run } = $props();
+
+  let latarDef = $derived(getBackgroundsContent().find((b) => b.id === run.latarPemain));
+  let gayaDominan = $derived(tentukanGayaDominan(run.skorGaya));
 </script>
 
 <div class="space-y-4 p-3 pb-6">
+  <!-- Profil & Gaya Kepemimpinan -->
+  <section class="rounded-2xl border-2 border-[#D9CBB3] bg-[#FAF6EE] p-3 text-xs">
+    <div class="flex items-center justify-between">
+      <span class="font-extrabold uppercase tracking-wider text-[#C84B31]">
+        Profil Pak RT
+      </span>
+      <span class="rounded-full bg-[#EFE5D1] px-2 py-0.5 text-[11px] font-bold capitalize text-[#2B2623]">
+        Gaya: {gayaDominan}
+      </span>
+    </div>
+    {#if latarDef}
+      <div class="mt-1 font-bold text-[#2B2623]">Latar: {latarDef.nama}</div>
+      <div class="text-[11px] text-[#5C534B]">{latarDef.perk}</div>
+    {/if}
+  </section>
+
   <!-- 3 Faksi Inti -->
   <section class="rounded-2xl border-2 border-[#D9CBB3] bg-[#FAF6EE] p-3">
     <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#C84B31]">

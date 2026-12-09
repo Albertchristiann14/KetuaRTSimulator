@@ -1,4 +1,4 @@
-import { getCalendarByMonth } from './contentLoader';
+import { getBackgroundsContent, getBigEventsContent, getCalendarByMonth } from './contentLoader';
 import { createRng, RngStream } from './rng';
 import {
   AlasanPerubahan,
@@ -48,6 +48,8 @@ export function akhiriMinggu(
   let reputasiRW = state.reputasiRW;
   let jumlahHoaksDibiarkan = state.jumlahHoaksDibiarkan;
   let terkenaAudit = state.terkenaAudit;
+  let jumlahKasusDiabaikan = state.jumlahKasusDiabaikan;
+  const eventBesarSelesai = [...state.eventBesarSelesai];
   const blokWarga: BlokWarga[] = state.blokWarga.map((b) => ({ ...b }));
   const tokohKunci: TokohKunci[] = state.tokohKunci.map((t) => ({
     ...t,
@@ -89,6 +91,7 @@ export function akhiriMinggu(
   // 1. Proses kasus aktif yang masih menunggu (dianggap diabaikan/ditunda)
   for (const ka of state.kasusAktif) {
     if (ka.status !== 'menunggu') continue;
+    jumlahKasusDiabaikan += 1;
     const def = kasusPool.find((k) => k.id === ka.kasusId);
     const judul = def?.judul ?? ka.kasusId;
     const blok = blokWarga.find((b) => b.id === ka.blokTargetId);
@@ -222,6 +225,64 @@ export function akhiriMinggu(
     }
   }
 
+  // 4c. Event Besar M3 (PRD 7.4): kerusakannya dipengaruhi proyek selesai & kasus yang diabaikan
+  for (const ev of getBigEventsContent()) {
+    if (
+      ev.bulanTarget === state.bulan &&
+      ev.mingguTarget === state.minggu &&
+      !eventBesarSelesai.includes(ev.id)
+    ) {
+      eventBesarSelesai.push(ev.id);
+      const proyekSelesaiMatch = ev.proyekMitigasi.filter((pid) =>
+        proyek.some((p) => p.id === pid && p.status === 'selesai')
+      ).length;
+      const faktorMitigasi = Math.max(0.15, 1 - proyekSelesaiMatch * 0.3);
+      const faktorAbaikan = jumlahKasusDiabaikan >= 6 ? 1.25 : 1.0;
+      const pengali = faktorMitigasi * faktorAbaikan;
+
+      const dKas = Math.round(ev.dampakDasar.kas * pengali);
+      const dPercaya = Math.round(ev.dampakDasar.kepercayaan * pengali);
+      const dRW = Math.round(ev.dampakDasar.reputasiRW * pengali);
+
+      if (proyekSelesaiMatch >= 2) {
+        catatan.push(
+          `🛡️ EVENT BESAR "${ev.nama}" berhasil diredam berkat ${proyekSelesaiMatch} proyek kesiapsiagaan!`
+        );
+        ubahReputasiRW(2, `RW memuji kesiapsiagaan RT menghadapi "${ev.nama}"`);
+      } else {
+        catatan.push(`🚨 EVENT BESAR: ${ev.nama} — ${ev.deskripsi}`);
+      }
+
+      if (dKas !== 0) ubahKas(dKas, `Penanganan darurat: ${ev.nama}`);
+      if (dPercaya !== 0) ubahKepercayaan(dPercaya, `Dampak "${ev.nama}"`);
+      if (dRW !== 0) ubahReputasiRW(dRW, `Evaluasi RW atas "${ev.nama}"`);
+
+      for (const b of blokWarga) {
+        if (ev.dampakDasar.kebersihanBlok) {
+          b.tingkatKebersihan = clamp(
+            b.tingkatKebersihan + Math.round(ev.dampakDasar.kebersihanBlok * pengali),
+            0,
+            100
+          );
+        }
+        if (ev.dampakDasar.keamananBlok) {
+          b.tingkatKeamanan = clamp(
+            b.tingkatKeamanan + Math.round(ev.dampakDasar.keamananBlok * pengali),
+            0,
+            100
+          );
+        }
+        if (ev.dampakDasar.kepuasanBlok) {
+          b.kepuasan = clamp(
+            b.kepuasan + Math.round(ev.dampakDasar.kepuasanBlok * pengali),
+            0,
+            100
+          );
+        }
+      }
+    }
+  }
+
   // 5. Loop Bulanan setiap Minggu ke-4 (PRD 6.4)
   let agendaBulanan: string | null = null;
   if (state.minggu === 4) {
@@ -248,6 +309,12 @@ export function akhiriMinggu(
       if (p.status === 'selesai' && p.efek?.kasBulanan) {
         ubahKas(p.efek.kasBulanan, `Hasil bulanan proyek "${p.nama}"`);
       }
+    }
+
+    // Bonus kas bulanan dari latar belakang pemain (mis. Pengusaha)
+    const latarDef = getBackgroundsContent().find((b) => b.id === state.latarPemain);
+    if (latarDef && latarDef.bonusKasBulanan > 0) {
+      ubahKas(latarDef.bonusKasBulanan, `Jaringan usaha (${latarDef.nama})`);
     }
 
     const totalBiayaRutin =
@@ -306,6 +373,8 @@ export function akhiriMinggu(
     tagihanSuapMenunggu,
     jumlahHoaksDibiarkan,
     terkenaAudit,
+    jumlahKasusDiabaikan,
+    eventBesarSelesai,
     ringkasanTerakhir: ringkasan,
     selesai,
   };

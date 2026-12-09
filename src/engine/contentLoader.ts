@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import archetypesRaw from '../content/archetypes.json';
+import backgroundsRaw from '../content/backgrounds.json';
+import bigEventsRaw from '../content/bigEvents.json';
 import calendarRaw from '../content/calendar.json';
 import casesRaw from '../content/cases.json';
 import projectsRaw from '../content/projects.json';
 import titlesRaw from '../content/titles.json';
 import waTemplatesRaw from '../content/waTemplates.json';
-import { BlokWargaSchema, FaksiSchema, Kasus, KasusSchema, Proyek, ProyekSchema } from './schemas';
+import { BlokWargaSchema, FaksiSchema, Kasus, KasusSchema, KategoriKasusSchema, Proyek, ProyekSchema } from './schemas';
 
 export const ArketipeItemSchema = z.object({
   arketipe: z.string(),
@@ -52,12 +54,61 @@ export const WaTemplatesSchema = z.object({
 
 export type WaTemplates = z.infer<typeof WaTemplatesSchema>;
 
+export const BackgroundDefSchema = z.object({
+  id: z.string(),
+  nama: z.string(),
+  deskripsi: z.string(),
+  perk: z.string(),
+  bonusKas: z.number(),
+  bonusKepercayaan: z.number(),
+  bonusEnergiMaks: z.number().int(),
+  faksiBonus: z.record(z.string(), z.number()),
+  kategoriBonus: z.array(KategoriKasusSchema),
+  bonusSuksesKategori: z.number(),
+  bonusKasBulanan: z.number(),
+});
+export type BackgroundDef = z.infer<typeof BackgroundDefSchema>;
+
+export const BigEventDefSchema = z.object({
+  id: z.string(),
+  nama: z.string(),
+  bulanTarget: z.number().int().min(1).max(12),
+  mingguTarget: z.number().int().min(1).max(4),
+  deskripsi: z.string(),
+  proyekMitigasi: z.array(z.string()),
+  dampakDasar: z.object({
+    kas: z.number(),
+    kepercayaan: z.number(),
+    reputasiRW: z.number(),
+    kebersihanBlok: z.number().optional(),
+    keamananBlok: z.number().optional(),
+    kepuasanBlok: z.number().optional(),
+  }),
+});
+export type BigEventDef = z.infer<typeof BigEventDefSchema>;
+
 let cachedArchetypes: ArchetypesContent | null = null;
 let cachedCalendar: CalendarMonth[] | null = null;
 let cachedTitles: TitleDef[] | null = null;
 let cachedCases: Kasus[] | null = null;
 let cachedProjects: Proyek[] | null = null;
 let cachedWaTemplates: WaTemplates | null = null;
+let cachedBackgrounds: BackgroundDef[] | null = null;
+let cachedBigEvents: BigEventDef[] | null = null;
+
+export function getBackgroundsContent(): BackgroundDef[] {
+  if (!cachedBackgrounds) {
+    cachedBackgrounds = z.array(BackgroundDefSchema).length(4).parse(backgroundsRaw);
+  }
+  return cachedBackgrounds;
+}
+
+export function getBigEventsContent(): BigEventDef[] {
+  if (!cachedBigEvents) {
+    cachedBigEvents = z.array(BigEventDefSchema).min(3).max(4).parse(bigEventsRaw);
+  }
+  return cachedBigEvents;
+}
 
 export function getProjectsContent(): Proyek[] {
   if (!cachedProjects) {
@@ -75,7 +126,7 @@ export function getWaTemplatesContent(): WaTemplates {
 
 export function getCasesContent(): Kasus[] {
   if (!cachedCases) {
-    cachedCases = z.array(KasusSchema).min(70).parse(casesRaw);
+    cachedCases = z.array(KasusSchema).min(120).parse(casesRaw);
   }
   return cachedCases;
 }

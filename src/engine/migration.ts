@@ -54,5 +54,12 @@ export function migrateRunData(raw: unknown): Run {
     }
   }
 
+  // Migrasi v2 -> v3: tambahkan pelacakan Event Besar & kasus diabaikan
+  if (versi < 3) {
+    data.versiSkema = 3;
+    data.jumlahKasusDiabaikan = data.jumlahKasusDiabaikan ?? 0;
+    data.eventBesarSelesai = data.eventBesarSelesai ?? [];
+  }
+
   return RunSchema.parse(data);
 }
