@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --kertas: #faf6ee;
+    --kertas-gelap: #f1e8d6;
+    --tinta: #2b2623;
+    --tinta-sekunder: #5c534b;
+    --stempel: #c84b31;
+    --hijau-rt: #3b7a57;
+    --garis-buku: #e2d5be;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: #ebe1cd;
+    color: var(--tinta);
+  }
+}
+
+.notebook-paper {
+  background-color: var(--kertas);
+  background-image: linear-gradient(to bottom, transparent 31px, rgba(200, 180, 148, 0.22) 32px);
+  background-size: 100% 32px;
+}
+
+.stamp-badge {
+  border: 2px dashed var(--stempel);
+  color: var(--stempel);
+  transform: rotate(-2deg);
+}
+
+@keyframes floatUpFade {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.96);
+  }
+}
+
+.animate-float-delta {
+  animation: floatUpFade 1.8s ease-out forwards;
+}

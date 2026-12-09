@@ -1,0 +1,9 @@
+{
+  "name": "Ketua RT Simulator",
+  "short_name": "Ketua RT",
+  "description": "Jadi RT itu gampang. Yang susah itu warganya.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF6EE",
+  "theme_color": "#C84B31"
+}
