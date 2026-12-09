@@ -2,10 +2,24 @@
   import { getCalendarByMonth } from '../../engine';
   import type { Run } from '../../engine';
   import { gameStore } from '../store';
+  import type { WaktuSuasana } from './IsometricMap.svelte';
 
-  let { run }: { run: Run } = $props();
+  let {
+    run,
+    suasana,
+    unreadWACount,
+    onCycleSuasana,
+    onOpenWA,
+  }: {
+    run: Run;
+    suasana: WaktuSuasana;
+    unreadWACount: number;
+    onCycleSuasana: () => void;
+    onOpenWA: () => void;
+  } = $props();
 
   let infoBulan = $derived(getCalendarByMonth(run.bulan));
+  let bintang = $derived(Math.max(1, Math.min(5, Math.round(run.kepercayaan / 20))));
 
   function formatKas(kas: number): string {
     const abs = Math.abs(kas);
@@ -15,49 +29,89 @@
     }
     return `${sign}Rp${Math.round(abs / 1_000)}rb`;
   }
+
+  const labelSuasana: Record<WaktuSuasana, string> = {
+    siang: '☀️ Siang',
+    sore: '🌇 Sore',
+    malam: '🌙 Malam',
+  };
 </script>
 
-<header class="pointer-events-none fixed inset-x-0 top-0 z-30 flex justify-center px-2.5 pt-2.5">
-  <div class="pointer-events-auto flex w-full max-w-[920px] flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#D9CBB3] bg-[#FAF6EE]/95 px-3 py-2 shadow-md backdrop-blur-sm">
-    <!-- Kiri: Identitas RT & Waktu -->
+<header class="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-col items-center gap-1.5 px-2.5 pt-2.5">
+  <!-- Pill Utama Atas bergaya Papi Kos -->
+  <div class="pointer-events-auto flex w-full max-w-[960px] flex-wrap items-center justify-between gap-2 rounded-3xl border-2 border-[#2B2623]/20 bg-white/95 px-2.5 py-1.5 shadow-xl backdrop-blur-md">
+    <!-- Badge Kiri (Kuning-Olive khas Papi Kos) -->
     <div class="flex items-center gap-2">
-      <span class="stamp-badge rounded-lg px-2 py-0.5 text-[11px] font-extrabold tracking-wide">
-        RT 01
-      </span>
-      <div>
-        <div class="text-xs font-extrabold leading-tight text-[#2B2623] sm:text-sm">
-          Bln {run.bulan} • Mgg {run.minggu}
-          <span class="text-[11px] font-medium text-[#6B5F55]">({run.mingguKe}/48)</span>
+      <div class="rounded-2xl border-2 border-[#9A8424] bg-[#EBD95F] px-3 py-1 leading-tight shadow-xs">
+        <div class="text-[11px] font-black tracking-wide text-[#2B2623]">RT 01 JAYA</div>
+        <div class="text-[10px] font-bold text-[#4A423B]">Mgg {run.mingguKe}/48</div>
+      </div>
+
+      <!-- Waktu & Tombol Ganti Suasana (Siang/Sore/Malam) -->
+      <div class="flex flex-col">
+        <div class="flex items-center gap-1.5 text-xs font-extrabold text-[#2B2623]">
+          <span>Bln {run.bulan}, Mgg {run.minggu}</span>
+          <button
+            type="button"
+            onclick={onCycleSuasana}
+            class="rounded-full border border-[#D9CBB3] bg-[#FAF6EE] px-2 py-0.5 text-[10px] font-bold text-[#5C534B] hover:bg-[#EFE5D1] active:scale-95"
+            title="Ganti suasana Siang / Sore / Malam"
+          >
+            {labelSuasana[suasana]}
+          </button>
         </div>
-        <div class="text-[10px] text-[#6B5F55] sm:text-[11px]">
-          {infoBulan.namaBulan} • {infoBulan.musim === 'hujan' ? '🌧️ Hujan' : '☀️ Kemarau'}
+        <div class="text-[10px] font-semibold text-[#6B5F55]">
+          {infoBulan.namaBulan} • {infoBulan.musim === 'hujan' ? '🌧️ Hujan' : '🌤️ Cerah'}
         </div>
       </div>
     </div>
 
-    <!-- Tengah/Kanan: 4 Sumber Daya dalam Pill -->
-    <div class="flex flex-1 flex-wrap items-center justify-end gap-1.5">
-      <div class="flex items-center gap-1 rounded-full border border-[#E2D5BE] bg-white px-2.5 py-1 text-[11px] font-bold">
+    <!-- Tengah: Sumber Daya -->
+    <div class="flex flex-wrap items-center gap-1.5">
+      <div class="flex items-center gap-1 rounded-full border border-[#E2D5BE] bg-[#FAF6EE] px-2.5 py-1 text-xs font-extrabold">
         <span>💰</span>
         <span class={run.kas < 0 ? 'text-[#B91C1C]' : 'text-[#2E6B47]'}>{formatKas(run.kas)}</span>
       </div>
-      <div class="flex items-center gap-1 rounded-full border border-[#E2D5BE] bg-white px-2.5 py-1 text-[11px] font-bold text-[#2B2623]">
-        <span>⭐</span>
-        <span>{Math.round(run.kepercayaan)}</span>
-      </div>
-      <div class="flex items-center gap-1 rounded-full border border-[#E2D5BE] bg-white px-2.5 py-1 text-[11px] font-bold text-[#B45309]">
+
+      <div class="flex items-center gap-1 rounded-full border border-[#E2D5BE] bg-[#FAF6EE] px-2.5 py-1 text-xs font-extrabold text-[#B45309]">
         <span>⚡</span>
         <span>{run.energi}/{run.energiMaks}</span>
       </div>
-      <div class="hidden items-center gap-1 rounded-full border border-[#E2D5BE] bg-white px-2.5 py-1 text-[11px] font-bold text-[#2B2623] sm:flex">
+
+      <div class="flex items-center gap-1 rounded-full border border-[#E2D5BE] bg-[#FAF6EE] px-2.5 py-1 text-xs font-extrabold text-[#2B2623]">
+        <span class="hidden text-[11px] tracking-tighter text-[#F59E0B] md:inline">
+          {'★'.repeat(bintang)}{'☆'.repeat(5 - bintang)}
+        </span>
+        <span class="md:hidden">⭐</span>
+        <span>{Math.round(run.kepercayaan)}</span>
+      </div>
+
+      <div class="hidden items-center gap-1 rounded-full border border-[#E2D5BE] bg-[#FAF6EE] px-2.5 py-1 text-xs font-extrabold text-[#2B2623] sm:flex">
         <span>🏛️</span>
         <span>RW {Math.round(run.reputasiRW)}</span>
       </div>
+    </div>
+
+    <!-- Kanan: Lonceng Notif & Menu -->
+    <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        onclick={onOpenWA}
+        class="relative flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#F59E0B]/40 bg-[#FEF3C7] text-sm shadow-xs hover:bg-[#FDE68A] active:scale-95"
+        aria-label="Notifikasi Grup WA"
+      >
+        🔔
+        {#if unreadWACount > 0}
+          <span class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+            {unreadWACount}
+          </span>
+        {/if}
+      </button>
 
       <button
         type="button"
         onclick={() => gameStore.toggleMenu(true)}
-        class="rounded-full border border-[#C9B99F] bg-[#EFE5D1] px-2.5 py-1 text-xs font-bold text-[#2B2623] hover:bg-[#E4D6BC] active:scale-95"
+        class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#D9CBB3] bg-[#FAF6EE] text-sm font-extrabold text-[#2B2623] shadow-xs hover:bg-[#EFE5D1] active:scale-95"
         aria-label="Buka Menu"
       >
         ☰

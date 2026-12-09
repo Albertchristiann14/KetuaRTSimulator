@@ -5,61 +5,105 @@
   let {
     tabAktif,
     panelTerbuka,
+    mingguKe,
     unreadWACount,
     pendingKasusCount,
     onTogglePanel,
   }: {
     tabAktif: TabId;
     panelTerbuka: boolean;
+    mingguKe: number;
     unreadWACount: number;
     pendingKasusCount: number;
     onTogglePanel: (tab: TabId) => void;
   } = $props();
-
-  const tabs: { id: TabId; label: string; icon: string }[] = [
-    { id: 'laporan', label: 'Laporan', icon: '📋' },
-    { id: 'wa', label: 'Grup WA', icon: '💬' },
-    { id: 'warga', label: 'Warga', icon: '👥' },
-    { id: 'kas', label: 'Kas & Proyek', icon: '📒' },
-  ];
 </script>
 
 <nav
   class="pointer-events-none fixed inset-x-0 bottom-3 z-30 flex justify-center px-3"
   aria-label="Navigasi Utama"
 >
-  <div class="pointer-events-auto flex w-full max-w-[430px] items-center gap-1 rounded-2xl border-2 border-[#D9CBB3] bg-[#FAF6EE]/95 p-1.5 shadow-xl backdrop-blur-sm">
-    {#each tabs as tab}
-      {@const aktif = panelTerbuka && tabAktif === tab.id}
-      <button
-        type="button"
-        onclick={() => {
-          gameStore.setTab(tab.id);
-          onTogglePanel(tab.id);
-        }}
-        class="relative flex flex-1 flex-col items-center justify-center rounded-xl py-1.5 text-xs font-semibold transition {aktif
-          ? 'bg-[#C84B31] text-white shadow-sm'
-          : 'text-[#5C534B] hover:bg-[#EAE0CC]'}"
-      >
-        <span class="text-base leading-none">{tab.icon}</span>
-        <span class="mt-0.5 text-[10px] sm:text-[11px]">{tab.label}</span>
+  <div class="pointer-events-auto flex items-end gap-1.5 sm:gap-2">
+    <!-- Laporan -->
+    <button
+      type="button"
+      onclick={() => {
+        gameStore.setTab('laporan');
+        onTogglePanel('laporan');
+      }}
+      class="relative flex h-14 w-16 flex-col items-center justify-center rounded-2xl border-2 shadow-lg transition active:scale-95 sm:w-18 {panelTerbuka && tabAktif === 'laporan'
+        ? 'border-[#C84B31] bg-[#FFF5F2] text-[#C84B31]'
+        : 'border-[#D9CBB3] bg-white/95 text-[#2B2623] hover:bg-[#FAF6EE]'}"
+    >
+      <span class="text-xl leading-none">📋</span>
+      <span class="mt-1 text-[10px] font-extrabold">Laporan</span>
+      {#if pendingKasusCount > 0}
+        <span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#DC2626] px-1 text-[10px] font-black text-white">
+          {pendingKasusCount}
+        </span>
+      {/if}
+    </button>
 
-        {#if tab.id === 'wa' && unreadWACount > 0}
-          <span
-            class="absolute right-1.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white"
-          >
-            {unreadWACount}
-          </span>
-        {/if}
+    <!-- Grup WA -->
+    <button
+      type="button"
+      onclick={() => {
+        gameStore.setTab('wa');
+        onTogglePanel('wa');
+      }}
+      class="relative flex h-14 w-16 flex-col items-center justify-center rounded-2xl border-2 shadow-lg transition active:scale-95 sm:w-18 {panelTerbuka && tabAktif === 'wa'
+        ? 'border-[#3B7A57] bg-[#ECFDF5] text-[#166534]'
+        : 'border-[#D9CBB3] bg-white/95 text-[#2B2623] hover:bg-[#FAF6EE]'}"
+    >
+      <span class="text-xl leading-none">💬</span>
+      <span class="mt-1 text-[10px] font-extrabold">Grup WA</span>
+      {#if unreadWACount > 0}
+        <span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#DC2626] px-1 text-[10px] font-black text-white">
+          {unreadWACount}
+        </span>
+      {/if}
+    </button>
 
-        {#if tab.id === 'laporan' && pendingKasusCount > 0}
-          <span
-            class="absolute right-1.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B45309] px-1 text-[10px] font-bold text-white"
-          >
-            {pendingKasusCount}
-          </span>
-        {/if}
-      </button>
-    {/each}
+    <!-- Tombol Tengah Menonjol (Kuning Emas ala Papi Kos) untuk Akhiri Minggu -->
+    <button
+      type="button"
+      onclick={() => gameStore.akhiriMinggu()}
+      class="flex h-16 w-20 flex-col items-center justify-center rounded-2xl border-2 border-[#B45309] bg-gradient-to-b from-[#FDE047] to-[#F59E0B] text-[#2B2623] shadow-xl transition hover:brightness-105 active:scale-95 sm:w-24"
+    >
+      <span class="text-xl leading-none">{mingguKe === 48 ? '🗳️' : '⏭️'}</span>
+      <span class="mt-0.5 text-[10px] font-black leading-tight">
+        {mingguKe === 48 ? 'Pemilihan!' : `Akhiri Mgg`}
+      </span>
+    </button>
+
+    <!-- Warga -->
+    <button
+      type="button"
+      onclick={() => {
+        gameStore.setTab('warga');
+        onTogglePanel('warga');
+      }}
+      class="relative flex h-14 w-16 flex-col items-center justify-center rounded-2xl border-2 shadow-lg transition active:scale-95 sm:w-18 {panelTerbuka && tabAktif === 'warga'
+        ? 'border-[#C84B31] bg-[#FFF5F2] text-[#C84B31]'
+        : 'border-[#D9CBB3] bg-white/95 text-[#2B2623] hover:bg-[#FAF6EE]'}"
+    >
+      <span class="text-xl leading-none">👥</span>
+      <span class="mt-1 text-[10px] font-extrabold">Warga</span>
+    </button>
+
+    <!-- Kas & Proyek -->
+    <button
+      type="button"
+      onclick={() => {
+        gameStore.setTab('kas');
+        onTogglePanel('kas');
+      }}
+      class="relative flex h-14 w-16 flex-col items-center justify-center rounded-2xl border-2 shadow-lg transition active:scale-95 sm:w-18 {panelTerbuka && tabAktif === 'kas'
+        ? 'border-[#C84B31] bg-[#FFF5F2] text-[#C84B31]'
+        : 'border-[#D9CBB3] bg-white/95 text-[#2B2623] hover:bg-[#FAF6EE]'}"
+    >
+      <span class="text-xl leading-none">📒</span>
+      <span class="mt-1 text-[10px] font-extrabold">Kas</span>
+    </button>
   </div>
 </nav>

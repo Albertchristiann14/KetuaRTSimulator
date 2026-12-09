@@ -1,33 +1,45 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { getCalendarByMonth } from '../../engine';
+  import { getCalendarByMonth, getCasesContent } from '../../engine';
   import type { Run } from '../../engine';
+
+  export type WaktuSuasana = 'siang' | 'sore' | 'malam';
 
   let {
     run,
+    suasana = 'siang',
     onSelectBlock,
     onOpenLaporan,
   }: {
     run: Run;
+    suasana?: WaktuSuasana;
     onSelectBlock?: (blokId: string) => void;
     onOpenLaporan?: () => void;
   } = $props();
 
   let canvasEl: HTMLCanvasElement | undefined = $state();
   let camX = $state(0);
-  let camY = $state(40);
-  let zoom = $state(1.05);
+  let camY = $state(25);
+  let zoom = $state(1.0);
   let isDragging = $state(false);
   let lastPointer = { x: 0, y: 0 };
   let dragDistance = 0;
 
   let infoBulan = $derived(getCalendarByMonth(run.bulan));
+  const casesPool = getCasesContent();
 
   const TILE_W = 68;
   const TILE_H = 34;
-  const GRID = 16;
+  const GRID = 18;
 
-  // Proyeksi grid (gx, gy) -> koordinat layar relatif pusat kamera
+  // Bintang statis untuk langit malam
+  const STARS = Array.from({ length: 48 }, (_, i) => ({
+    x: ((i * 197 + 31) % 1000) / 1000,
+    y: ((i * 89 + 17) % 420) / 1000,
+    r: (i % 3) * 0.55 + 0.7,
+    phase: i * 0.8,
+  }));
+
   function iso(gx: number, gy: number): { x: number; y: number } {
     return {
       x: (gx - gy) * (TILE_W / 2),
@@ -42,7 +54,7 @@
     w: number,
     h: number,
     fill: string,
-    stroke = 'rgba(43, 38, 35, 0.14)'
+    stroke: string | null = 'rgba(43, 38, 35, 0.08)'
   ) {
     const p0 = iso(gx, gy);
     const p1 = iso(gx + w, gy);
@@ -59,7 +71,7 @@
     ctx.fill();
     if (stroke) {
       ctx.strokeStyle = stroke;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 0.8;
       ctx.stroke();
     }
   }
@@ -74,14 +86,14 @@
     topColor: string,
     leftColor: string,
     rightColor: string,
-    outline = '#2B2623'
+    outline = 'rgba(43, 38, 35, 0.75)'
   ) {
     const b0 = iso(gx, gy);
     const b1 = iso(gx + w, gy);
     const b2 = iso(gx + w, gy + d);
     const b3 = iso(gx, gy + d);
 
-    // Sisi kiri (menghadap kiri-bawah: b3 -> b2)
+    // Sisi kiri-depan (b3 -> b2)
     ctx.beginPath();
     ctx.moveTo(b3.x, b3.y);
     ctx.lineTo(b2.x, b2.y);
@@ -91,10 +103,10 @@
     ctx.fillStyle = leftColor;
     ctx.fill();
     ctx.strokeStyle = outline;
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = 0.9;
     ctx.stroke();
 
-    // Sisi kanan (menghadap kanan-bawah: b1 -> b2)
+    // Sisi kanan-depan (b1 -> b2)
     ctx.beginPath();
     ctx.moveTo(b1.x, b1.y);
     ctx.lineTo(b2.x, b2.y);
@@ -117,6 +129,32 @@
     ctx.stroke();
   }
 
+  /** Gedung apartemen/kavling latar belakang seperti di Papi Kos */
+  function drawBackgroundBlock(
+    ctx: CanvasRenderingContext2D,
+    gx: number,
+    gy: number,
+    w: number,
+    d: number,
+    h: number,
+    isNight: boolean
+  ) {
+    drawIsoBox(ctx, gx, gy, w, d, h, '#B6BEC7', '#949EA9', '#7B8591', 'rgba(43,38,35,0.45)');
+    // Grid jendela kecil
+    const rows = Math.max(2, Math.floor(h / 14));
+    const cols = 4;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const lit = isNight && (r * 3 + c * 5 + Math.floor(gx)) % 3 !== 0;
+        const p = iso(gx + w, gy + (d * (c + 0.5)) / cols);
+        const wy = p.y - 10 - r * 12;
+        ctx.fillStyle = lit ? '#FDE047' : '#CBD5E1';
+        ctx.fillRect(p.x - 4, wy, 5, 6);
+      }
+    }
+  }
+
+  /** Rumah warga Indonesia dengan atap limas, jendela bercahaya malam, & toren opsional */
   function drawHouse(
     ctx: CanvasRenderingContext2D,
     gx: number,
@@ -129,27 +167,45 @@
     wallRight: string,
     roofColor: string,
     roofDark: string,
-    floors = 1
+    isNight: boolean,
+    withToren = false
   ) {
-    // Badan bangunan
+    // Bayangan lembut di tanah
+    const sh = iso(gx + w + 0.25, gy + d + 0.15);
+    const sh0 = iso(gx + 0.2, gy + d + 0.15);
+    ctx.beginPath();
+    ctx.moveTo(sh0.x, sh0.y);
+    ctx.lineTo(sh.x, sh.y);
+    ctx.lineTo(sh.x + 8, sh.y - 4);
+    ctx.lineTo(sh0.x + 8, sh0.y - 4);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(0,0,0,0.14)';
+    ctx.fill();
+
     drawIsoBox(ctx, gx, gy, w, d, wallH, wallLeft, wallLeft, wallRight);
 
-    // Jendela sederhana di sisi kanan & kiri
-    ctx.fillStyle = '#FFE8A3';
-    ctx.strokeStyle = '#2B2623';
+    // Jendela & pintu
+    const winColor = isNight ? '#FDE047' : '#8CC5E3';
+    ctx.strokeStyle = 'rgba(43,38,35,0.75)';
     ctx.lineWidth = 0.8;
-    for (let f = 0; f < floors; f++) {
-      const baseOffset = 8 + f * (wallH / floors);
-      const winPos = iso(gx + w * 0.55, gy + d);
-      ctx.fillRect(winPos.x - 4, winPos.y - baseOffset - 7, 7, 7);
-      ctx.strokeRect(winPos.x - 4, winPos.y - baseOffset - 7, 7, 7);
 
-      const winR = iso(gx + w, gy + d * 0.5);
-      ctx.fillRect(winR.x - 3, winR.y - baseOffset - 7, 7, 7);
-      ctx.strokeRect(winR.x - 3, winR.y - baseOffset - 7, 7, 7);
-    }
+    // Pintu sisi kiri-depan
+    const doorP = iso(gx + w * 0.35, gy + d);
+    ctx.fillStyle = '#7C4D32';
+    ctx.fillRect(doorP.x - 4, doorP.y - 12, 7, 11);
+    ctx.strokeRect(doorP.x - 4, doorP.y - 12, 7, 11);
 
-    // Atap limas / prisma
+    // Jendela sisi kiri-depan & kanan-depan
+    const w1 = iso(gx + w * 0.72, gy + d);
+    ctx.fillStyle = winColor;
+    ctx.fillRect(w1.x - 4, w1.y - 14, 7, 7);
+    ctx.strokeRect(w1.x - 4, w1.y - 14, 7, 7);
+
+    const w2 = iso(gx + w, gy + d * 0.45);
+    ctx.fillRect(w2.x - 3, w2.y - 14, 7, 7);
+    ctx.strokeRect(w2.x - 3, w2.y - 14, 7, 7);
+
+    // Atap limas
     const r0 = iso(gx, gy);
     const r1 = iso(gx + w, gy);
     const r2 = iso(gx + w, gy + d);
@@ -157,73 +213,197 @@
     const apex = iso(gx + w / 2, gy + d / 2);
     const apexY = apex.y - wallH - roofH;
 
-    // Bidang atap depan-kiri
+    const drawFace = (a: { x: number; y: number }, b: { x: number; y: number }, col: string) => {
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y - wallH);
+      ctx.lineTo(b.x, b.y - wallH);
+      ctx.lineTo(apex.x, apexY);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(43,38,35,0.75)';
+      ctx.lineWidth = 0.95;
+      ctx.stroke();
+    };
+
+    drawFace(r0, r3, roofColor);
+    drawFace(r0, r1, roofDark);
+    drawFace(r3, r2, roofColor);
+    drawFace(r1, r2, roofDark);
+
+    // Toren air biru khas Indonesia
+    if (withToren) {
+      const tp = iso(gx + 0.35, gy + 0.35);
+      ctx.fillStyle = '#2563EB';
+      ctx.beginPath();
+      ctx.roundRect(tp.x - 4, tp.y - wallH - 11, 8, 9, 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1E3A8A';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
+  }
+
+  /** Gedung Hero 3 Lantai Cutaway (Kos Utama / Balai Warga RT 01 ala Papi Kos) */
+  function drawCutawayKosUtama(
+    ctx: CanvasRenderingContext2D,
+    gx: number,
+    gy: number,
+    isNight: boolean,
+    t: number
+  ) {
+    const w = 3.2;
+    const d = 2.0;
+    const floorH = 22;
+    const floors = 3;
+    const totalH = floorH * floors;
+
+    // Badan gedung utama
+    drawIsoBox(ctx, gx, gy, w, d, totalH, '#FAF6EE', '#EFE7D6', '#DDD0BA', '#2B2623');
+
+    // Potongan (cutaway) 3 lantai menghadap kanan-depan (gx + w, gy..gy+d)
+    const rightA = iso(gx + w, gy);
+    const rightB = iso(gx + w, gy + d);
+    const dx = rightB.x - rightA.x;
+    const dy = rightB.y - rightA.y;
+
+    for (let f = 0; f < floors; f++) {
+      const yBottomOff = f * floorH;
+      const yTopOff = (f + 1) * floorH - 3;
+
+      // Interior kamar hangat
+      ctx.beginPath();
+      ctx.moveTo(rightA.x + dx * 0.08, rightA.y + dy * 0.08 - yBottomOff - 2);
+      ctx.lineTo(rightA.x + dx * 0.92, rightA.y + dy * 0.92 - yBottomOff - 2);
+      ctx.lineTo(rightA.x + dx * 0.92, rightA.y + dy * 0.92 - yTopOff);
+      ctx.lineTo(rightA.x + dx * 0.08, rightA.y + dy * 0.08 - yTopOff);
+      ctx.closePath();
+      ctx.fillStyle = isNight ? '#FDE68A' : '#FFF7E0';
+      ctx.fill();
+      ctx.strokeStyle = '#6B5F55';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      // Sekat 3 kamar & siluet penghuni/perabot di dalam kamar
+      for (let room = 0; room < 3; room++) {
+        const u0 = 0.08 + room * 0.28;
+        const uMid = u0 + 0.14;
+        const rx = rightA.x + dx * uMid;
+        const ry = rightA.y + dy * uMid - yBottomOff - 6;
+
+        // Kasur/meja mini
+        ctx.fillStyle = room % 2 === 0 ? '#D97706' : '#3B7A57';
+        ctx.fillRect(rx - 5, ry - 3, 10, 4);
+
+        // Siluet warga kecil bergerak halus
+        const bob = Math.sin(t * 2 + f + room) * 1.2;
+        ctx.fillStyle = '#2B2623';
+        ctx.beginPath();
+        ctx.arc(rx + 2, ry - 8 + bob, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = room === 1 ? '#C84B31' : '#2563EB';
+        ctx.fillRect(rx, ry - 6 + bob, 4, 5);
+
+        // Tiang pemisah kamar
+        if (room > 0) {
+          const sx = rightA.x + dx * u0;
+          const sy = rightA.y + dy * u0;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - yBottomOff - 2);
+          ctx.lineTo(sx, sy - yTopOff);
+          ctx.strokeStyle = '#9C8C74';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+
+      // Balkon & railing tipis
+      ctx.beginPath();
+      ctx.moveTo(rightA.x + dx * 0.05, rightA.y + dy * 0.05 - yBottomOff - 6);
+      ctx.lineTo(rightA.x + dx * 0.95, rightA.y + dy * 0.95 - yBottomOff - 6);
+      ctx.strokeStyle = '#4B5563';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Tangga besi zig-zag di dinding kiri-depan (gx..gx+w, gy+d)
+    const leftA = iso(gx, gy + d);
+    const leftB = iso(gx + w, gy + d);
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.4;
+    for (let f = 0; f < floors; f++) {
+      const y0 = f * floorH + 2;
+      const y1 = (f + 1) * floorH - 2;
+      ctx.beginPath();
+      ctx.moveTo(leftA.x + (leftB.x - leftA.x) * 0.2, leftA.y + (leftB.y - leftA.y) * 0.2 - y0);
+      ctx.lineTo(leftA.x + (leftB.x - leftA.x) * 0.6, leftA.y + (leftB.y - leftA.y) * 0.6 - y1);
+      ctx.stroke();
+    }
+
+    // Toren air biru & unit AC di rooftop
+    const topP = iso(gx + 0.8, gy + 0.6);
+    ctx.fillStyle = '#2563EB';
     ctx.beginPath();
-    ctx.moveTo(r3.x, r3.y - wallH);
-    ctx.lineTo(r2.x, r2.y - wallH);
-    ctx.lineTo(apex.x, apexY);
-    ctx.closePath();
-    ctx.fillStyle = roofColor;
+    ctx.roundRect(topP.x - 5, topP.y - totalH - 12, 10, 11, 3);
     ctx.fill();
-    ctx.strokeStyle = '#2B2623';
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = '#1E3A8A';
     ctx.stroke();
 
-    // Bidang atap depan-kanan
+    const acP = iso(gx + 2.2, gy + 1.1);
+    ctx.fillStyle = '#E5E7EB';
+    ctx.fillRect(acP.x - 5, acP.y - totalH - 6, 10, 6);
+    ctx.strokeStyle = '#6B7280';
+    ctx.strokeRect(acP.x - 5, acP.y - totalH - 6, 10, 6);
+  }
+
+  /** Lampu Jalan dengan pendar cahaya di malam/sore hari */
+  function drawStreetLamp(ctx: CanvasRenderingContext2D, gx: number, gy: number, isNight: boolean, isSunset: boolean) {
+    const p = iso(gx, gy);
+    ctx.strokeStyle = '#374151';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(r1.x, r1.y - wallH);
-    ctx.lineTo(r2.x, r2.y - wallH);
-    ctx.lineTo(apex.x, apexY);
-    ctx.closePath();
-    ctx.fillStyle = roofDark;
-    ctx.fill();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x, p.y - 20);
+    ctx.lineTo(p.x + 4, p.y - 22);
     ctx.stroke();
 
-    // Bidang atap belakang-kiri
-    ctx.beginPath();
-    ctx.moveTo(r0.x, r0.y - wallH);
-    ctx.lineTo(r3.x, r3.y - wallH);
-    ctx.lineTo(apex.x, apexY);
-    ctx.closePath();
-    ctx.fillStyle = roofColor;
-    ctx.fill();
-    ctx.stroke();
+    if (isNight || isSunset) {
+      const grad = ctx.createRadialGradient(p.x + 4, p.y - 20, 1, p.x + 4, p.y - 6, isNight ? 28 : 16);
+      grad.addColorStop(0, 'rgba(253, 224, 71, 0.75)');
+      grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(p.x + 4, p.y - 8, isNight ? 28 : 16, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    // Bidang atap belakang-kanan
+    ctx.fillStyle = isNight || isSunset ? '#FEF08A' : '#E5E7EB';
     ctx.beginPath();
-    ctx.moveTo(r0.x, r0.y - wallH);
-    ctx.lineTo(r1.x, r1.y - wallH);
-    ctx.lineTo(apex.x, apexY);
-    ctx.closePath();
-    ctx.fillStyle = roofDark;
+    ctx.arc(p.x + 4, p.y - 22, 2.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
   }
 
   function drawTree(ctx: CanvasRenderingContext2D, gx: number, gy: number, scale = 1) {
     const p = iso(gx, gy);
-    // Bayangan
     ctx.beginPath();
-    ctx.ellipse(p.x, p.y + 2, 9 * scale, 5 * scale, 0, 0, Math.PI * 2);
+    ctx.ellipse(p.x, p.y + 2, 9 * scale, 4.5 * scale, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(0,0,0,0.16)';
     ctx.fill();
 
-    // Batang
     ctx.fillStyle = '#7C5338';
-    ctx.fillRect(p.x - 2 * scale, p.y - 12 * scale, 4 * scale, 12 * scale);
+    ctx.fillRect(p.x - 1.8 * scale, p.y - 11 * scale, 3.6 * scale, 11 * scale);
 
-    // Tajuk daun
     ctx.beginPath();
-    ctx.arc(p.x, p.y - 16 * scale, 10 * scale, 0, Math.PI * 2);
-    ctx.fillStyle = '#4B9B5E';
+    ctx.arc(p.x, p.y - 16 * scale, 9.5 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = '#3F8F54';
     ctx.fill();
-    ctx.strokeStyle = '#2B2623';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(43,38,35,0.65)';
+    ctx.lineWidth = 0.9;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(p.x - 3 * scale, p.y - 19 * scale, 6 * scale, 0, Math.PI * 2);
-    ctx.fillStyle = '#68B978';
+    ctx.arc(p.x - 2.5 * scale, p.y - 18.5 * scale, 5.5 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = '#63B875';
     ctx.fill();
   }
 
@@ -233,17 +413,18 @@
     y: number,
     text: string,
     bg: string,
-    fg = '#FFFFFF'
+    fg = '#FFFFFF',
+    borderColor = 'rgba(255,255,255,0.9)'
   ) {
-    ctx.font = 'bold 10px "Segoe UI", system-ui, sans-serif';
+    ctx.font = '800 10px "Segoe UI", system-ui, sans-serif';
     const w = ctx.measureText(text).width + 16;
     const h = 20;
     ctx.beginPath();
     ctx.roundRect(x - w / 2, y - h / 2, w, h, 10);
     ctx.fillStyle = bg;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
     ctx.fillStyle = fg;
@@ -252,12 +433,37 @@
     ctx.fillText(text, x, y + 0.5);
   }
 
-  // Posisi 4 blok di grid isometrik
+  /** Balon kecil status/keluhan warga di atas gedung seperti di Papi Kos */
+  function drawStatusChip(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    text: string,
+    bg: string,
+    fg = '#2B2623'
+  ) {
+    ctx.font = 'bold 9.5px "Segoe UI", system-ui, sans-serif';
+    const w = ctx.measureText(text).width + 14;
+    const h = 18;
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.strokeStyle = '#2B2623';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = fg;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 0.5);
+  }
+
   const BLOCK_ANCHORS: Record<string, { gx: number; gy: number; color: string; short: string }> = {
-    blok_depan: { gx: 3.5, gy: 3.5, color: '#2E6B47', short: 'BLOK DEPAN' },
-    gang_dalam: { gx: 3.5, gy: 11.5, color: '#D97706', short: 'GANG DALAM' },
-    area_kos: { gx: 11.5, gy: 3.5, color: '#C84B31', short: 'AREA KOS' },
-    ujung_taman: { gx: 11.5, gy: 11.5, color: '#2563EB', short: 'UJUNG TAMAN' },
+    blok_depan: { gx: 4.0, gy: 4.5, color: '#2E6B47', short: 'BLOK DEPAN' },
+    gang_dalam: { gx: 4.2, gy: 12.2, color: '#D97706', short: 'GANG DALAM' },
+    area_kos: { gx: 11.4, gy: 4.2, color: '#C84B31', short: 'AREA KOS UTAMA' },
+    ujung_taman: { gx: 11.8, gy: 12.0, color: '#2563EB', short: 'UJUNG TAMAN' },
   };
 
   let hitZones: { blokId: string; sx: number; sy: number; r: number }[] = [];
@@ -285,189 +491,277 @@
 
       const t = (now - startTime) / 1000;
       const isRain = infoBulan.musim === 'hujan';
+      const isNight = suasana === 'malam';
+      const isSunset = suasana === 'sore';
 
-      // Langit / Latar belakang
+      // 1. Langit (Siang / Sore / Malam berbintang + Bulan Sabit seperti Papi Kos)
       ctx.save();
       ctx.scale(dpr, dpr);
       const skyGrad = ctx.createLinearGradient(0, 0, 0, rect.height);
-      if (isRain) {
-        skyGrad.addColorStop(0, '#8FA8B8');
-        skyGrad.addColorStop(1, '#B8C9D1');
+      if (isNight) {
+        skyGrad.addColorStop(0, '#0F1B33');
+        skyGrad.addColorStop(0.55, '#1D2F52');
+        skyGrad.addColorStop(1, '#2B4263');
+      } else if (isSunset) {
+        skyGrad.addColorStop(0, '#4A6FA5');
+        skyGrad.addColorStop(0.5, '#E39A72');
+        skyGrad.addColorStop(1, '#F6C68E');
       } else {
-        skyGrad.addColorStop(0, '#96C5DB');
-        skyGrad.addColorStop(1, '#CBE3EC');
+        skyGrad.addColorStop(0, isRain ? '#7F9EB2' : '#85BDDA');
+        skyGrad.addColorStop(1, isRain ? '#B3C7D1' : '#C8E4EF');
       }
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, rect.width, rect.height);
 
-      // Awan lembut
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      const cloudOffset = (t * 8) % (rect.width + 160);
-      ctx.beginPath();
-      ctx.ellipse(cloudOffset - 80, 65, 42, 16, 0, 0, Math.PI * 2);
-      ctx.ellipse(cloudOffset - 60, 58, 28, 14, 0, 0, Math.PI * 2);
-      ctx.fill();
+      if (isNight) {
+        // Bintang berkelip
+        for (const s of STARS) {
+          const alpha = 0.4 + 0.55 * Math.sin(t * 1.8 + s.phase);
+          ctx.fillStyle = `rgba(255, 250, 220, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x * rect.width, s.y * rect.height, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Bulan sabit hangat
+        const mx = rect.width * 0.36;
+        const my = 92;
+        ctx.fillStyle = '#FEF3C7';
+        ctx.beginPath();
+        ctx.arc(mx, my, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#152542';
+        ctx.beginPath();
+        ctx.arc(mx + 6, my - 4, 15, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Awan putih lembut
+        ctx.fillStyle = isSunset ? 'rgba(255, 228, 196, 0.7)' : 'rgba(255,255,255,0.75)';
+        const c1 = ((t * 7) % (rect.width + 200)) - 100;
+        ctx.beginPath();
+        ctx.ellipse(c1, 84, 46, 15, 0, 0, Math.PI * 2);
+        ctx.ellipse(c1 + 22, 78, 28, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      // Transformasi kamera ke pusat peta
+      // Transformasi kamera
       const originX = rect.width / 2 + camX;
-      const originY = rect.height / 2 - 190 * zoom + camY;
+      const originY = rect.height / 2 - 225 * zoom + camY;
       ctx.translate(originX, originY);
       ctx.scale(zoom, zoom);
 
-      // 1. Gambar dasar tanah & sungai (grid 16x16)
+      // 2. Grid Tanah, Trotoar, Jalan Aspal, & Tepi Kali
       for (let gx = 0; gx < GRID; gx++) {
         for (let gy = 0; gy < GRID; gy++) {
-          const isMainRoadX = gx === 7 || gx === 8;
-          const isMainRoadY = gy === 7 || gy === 8;
-          const isCanal = gx >= 14;
+          const isRoadX = gx === 8 || gx === 9;
+          const isRoadY = gy === 8 || gy === 9;
+          const isSidewalk =
+            !isRoadX &&
+            !isRoadY &&
+            (gx === 7 || gx === 10 || gy === 7 || gy === 10) &&
+            gx < 15;
+          const isCanal = gx >= 15;
 
           if (isCanal) {
-            drawIsoTile(ctx, gx, gy, 1, 1, '#4FA3C7', 'rgba(255,255,255,0.12)');
-          } else if (isMainRoadX || isMainRoadY) {
-            drawIsoTile(ctx, gx, gy, 1, 1, '#373A40', '#2B2D33');
-          } else if (gx >= 9 && gx <= 13 && gy >= 9 && gy <= 13) {
-            // Area Taman Hijau
-            drawIsoTile(ctx, gx, gy, 1, 1, '#84C977');
+            const wave = Math.sin(t * 2 + gy * 0.9) > 0 ? '#57ACC9' : '#4E9FBE';
+            drawIsoTile(ctx, gx, gy, 1, 1, wave, 'rgba(255,255,255,0.12)');
+          } else if (isRoadX || isRoadY) {
+            drawIsoTile(ctx, gx, gy, 1, 1, '#2D3138', '#25282E');
+          } else if (isSidewalk) {
+            drawIsoTile(ctx, gx, gy, 1, 1, '#D8D3C8', 'rgba(43,38,35,0.12)');
+          } else if (gx >= 11 && gx <= 14 && gy >= 11 && gy <= 14) {
+            drawIsoTile(ctx, gx, gy, 1, 1, '#7EC86F');
           } else {
-            // Rumput & paving lingkungan
             const checker = (gx + gy) % 2 === 0;
-            drawIsoTile(ctx, gx, gy, 1, 1, checker ? '#98D17E' : '#90CA76');
+            drawIsoTile(ctx, gx, gy, 1, 1, checker ? '#9BD47B' : '#92CC72');
           }
         }
       }
 
-      // Garis marka jalan putih putus-putus
-      ctx.strokeStyle = '#F3F4F6';
+      // Marka jalan putih putus-putus & zebra cross di Perempatan
+      ctx.strokeStyle = '#F8FAFC';
       ctx.lineWidth = 1.6;
-      ctx.setLineDash([7, 7]);
-      let rStart = iso(8, 0);
-      let rEnd = iso(8, 15.8);
+      ctx.setLineDash([8, 7]);
+      let pA = iso(9, 0.2);
+      let pB = iso(9, 17.5);
       ctx.beginPath();
-      ctx.moveTo(rStart.x, rStart.y);
-      ctx.lineTo(rEnd.x, rEnd.y);
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
       ctx.stroke();
 
-      rStart = iso(0, 8);
-      rEnd = iso(13.8, 8);
+      pA = iso(0.2, 9);
+      pB = iso(14.8, 9);
       ctx.beginPath();
-      ctx.moveTo(rStart.x, rStart.y);
-      ctx.lineTo(rEnd.x, rEnd.y);
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Jembatan kecil di atas kali (ujung jalan horizontal)
-      drawIsoBox(ctx, 13.8, 7.1, 2.1, 1.8, 5, '#D6C7AE', '#A8977D', '#8C7B63');
+      // Zebra cross di perempatan
+      for (let z = 0; z < 4; z++) {
+        drawIsoTile(ctx, 8.15 + z * 0.45, 7.65, 0.24, 0.35, '#F8FAFC', null);
+        drawIsoTile(ctx, 7.65, 8.15 + z * 0.45, 0.35, 0.24, '#F8FAFC', null);
+      }
 
-      // 2. Bangunan di masing-masing 4 Blok (urutan painter's algorithm gx + gy)
-      // --- BLOK DEPAN (Perumahan rapi: gx 1..6, gy 1..6) ---
-      drawHouse(ctx, 1.2, 1.2, 2.2, 1.8, 22, 14, '#F5EFE2', '#E2D6BE', '#C84B31', '#9E3822');
-      drawHouse(ctx, 4.0, 1.2, 2.0, 1.8, 20, 13, '#FFF8EA', '#E6DBC3', '#3B7A57', '#2B5B40');
-      drawHouse(ctx, 1.2, 4.0, 2.2, 1.8, 22, 14, '#F5EFE2', '#E2D6BE', '#C84B31', '#9E3822');
-      drawTree(ctx, 5.5, 4.8, 1.0);
-      drawTree(ctx, 3.6, 3.0, 0.85);
+      // Jembatan Tepi Kali dengan pagar kuning-putih seperti Papi Kos
+      drawIsoBox(ctx, 14.9, 8.1, 2.8, 1.8, 6, '#CBD5E1', '#94A3B8', '#64748B');
+      drawIsoBox(ctx, 15.0, 8.05, 2.6, 0.12, 11, '#FACC15', '#EAB308', '#CA8A04');
+      drawIsoBox(ctx, 15.0, 9.82, 2.6, 0.12, 11, '#FACC15', '#EAB308', '#CA8A04');
 
-      // --- AREA KOS (Kos-kosan bertingkat: gx 9..13, gy 1..6) ---
-      // Gedung Kos 2 lantai bergaya cutaway/balkon cerah
-      drawHouse(ctx, 9.6, 1.4, 3.0, 2.4, 42, 12, '#FAF3E3', '#E4D8BE', '#C84B31', '#9A3621', 2);
-      drawHouse(ctx, 9.8, 4.4, 2.4, 1.8, 26, 12, '#F3EBD9', '#DDD0B6', '#D97706', '#B45309', 1);
-      drawTree(ctx, 13.2, 2.0, 0.9);
-      drawTree(ctx, 13.0, 5.5, 0.95);
+      // 3. Gedung Latar Belakang (Kawasan Tetangga / Segera Hadir M2)
+      drawBackgroundBlock(ctx, 0.2, 0.4, 2.0, 1.6, 44, isNight);
+      drawBackgroundBlock(ctx, 0.2, 2.5, 2.0, 1.6, 48, isNight);
+      drawBackgroundBlock(ctx, 0.2, 4.6, 2.0, 1.6, 40, isNight);
 
-      // --- GANG DALAM (Rumah kampung & Warung: gx 1..6, gy 9..13) ---
-      drawHouse(ctx, 1.3, 9.5, 2.0, 1.7, 19, 12, '#EDE0C8', '#D8C7A8', '#B45309', '#92400E');
-      drawHouse(ctx, 4.0, 9.5, 1.8, 1.7, 20, 12, '#F7EFE0', '#DFD2BA', '#C84B31', '#9E3822');
+      // 4. BLOK DEPAN (Perumahan rapi: gx 2.8..6.8, gy 1..6.8)
+      drawHouse(ctx, 3.0, 1.2, 1.8, 1.6, 20, 13, '#FBF6EB', '#E4D8C1', '#C84B31', '#9E3822', isNight, true);
+      drawHouse(ctx, 5.1, 1.2, 1.7, 1.6, 20, 13, '#FFFDF7', '#E8DEC9', '#2E6B47', '#204E33', isNight);
+      drawHouse(ctx, 3.0, 3.4, 1.9, 1.6, 21, 13, '#F8F0E0', '#E0D2B8', '#D97706', '#B45309', isNight);
+      drawHouse(ctx, 5.2, 3.6, 1.6, 1.6, 19, 12, '#FAF6EE', '#DFD3BC', '#C84B31', '#9E3822', isNight);
+      drawTree(ctx, 3.4, 6.2, 0.95);
+      drawTree(ctx, 6.2, 6.2, 1.0);
+
+      // 5. AREA KOS UTAMA (Gedung Hero Cutaway 3 Lantai + Kos Samping: gx 10.6..14.6, gy 1..6.8)
+      drawCutawayKosUtama(ctx, 10.8, 1.5, isNight, t);
+      drawHouse(ctx, 11.2, 4.6, 2.4, 1.7, 24, 12, '#F5EFE2', '#DFD3BC', '#B45309', '#92400E', isNight, true);
+      drawTree(ctx, 14.2, 2.2, 0.9);
+      drawTree(ctx, 14.1, 6.0, 0.95);
+
+      // 6. GANG DALAM (Rumah Kampung, Lapangan Kecil, & Warung Tenda Merah-Putih: gx 1..6.8, gy 10.6..15.5)
+      // Lapangan olahraga mini bergaris putih
+      drawIsoTile(ctx, 1.2, 10.8, 2.4, 1.8, '#4D9E65', '#FFFFFF');
+      drawHouse(ctx, 4.1, 10.8, 2.0, 1.6, 19, 12, '#F3E8D2', '#DECFAF', '#C84B31', '#9E3822', isNight);
+      drawHouse(ctx, 1.4, 13.2, 2.1, 1.6, 19, 12, '#EFE2C8', '#D8C7A8', '#2E6B47', '#204E33', isNight, true);
       // Warung kelontong dengan tenda merah-putih
-      drawIsoBox(ctx, 1.5, 12.0, 2.0, 1.5, 18, '#FAF6EE', '#E5D9C3', '#D1C2A6');
-      drawIsoBox(ctx, 1.4, 13.4, 2.1, 0.5, 8, '#DC2626', '#B91C1C', '#991B1B');
-      drawTree(ctx, 5.5, 12.5, 1.0);
+      drawIsoBox(ctx, 4.3, 13.2, 2.1, 1.5, 18, '#FAF6EE', '#E5D9C3', '#D1C2A6');
+      drawIsoBox(ctx, 4.2, 14.65, 2.2, 0.45, 8, '#DC2626', '#B91C1C', '#991B1B');
+      drawTree(ctx, 6.6, 12.6, 0.9);
 
-      // --- UJUNG TAMAN (Pos Ronda, Lapangan, & Balai Warga: gx 9..13, gy 9..13) ---
-      // Lapangan kecil hijau bergaris putih
-      drawIsoTile(ctx, 9.6, 9.5, 2.4, 1.8, '#4D9E65', '#FFFFFF');
-      // Pos Ronda
-      drawHouse(ctx, 12.2, 9.6, 1.3, 1.3, 16, 10, '#FAF6EE', '#E2D5BE', '#C84B31', '#9E3822');
-      // Balai Warga / Mushola kecil
-      drawHouse(ctx, 9.8, 12.0, 2.4, 1.8, 24, 14, '#FFFFFF', '#E5E7EB', '#3B7A57', '#26593D');
-      drawTree(ctx, 13.0, 12.6, 1.05);
-
-      // Gapura Merah Putih di Perempatan
-      drawIsoBox(ctx, 6.7, 6.7, 0.35, 0.35, 28, '#FFFFFF', '#DC2626', '#B91C1C');
-      drawIsoBox(ctx, 8.95, 6.7, 0.35, 0.35, 28, '#FFFFFF', '#DC2626', '#B91C1C');
-
-      // 3. Animasi kendaraan & warga berjalan di jalan raya
-      const carProgress = (t * 1.4) % 14;
-      const carPos = iso(7.5, carProgress);
-      ctx.fillStyle = '#C84B31';
-      ctx.strokeStyle = '#2B2623';
-      ctx.lineWidth = 1;
+      // 7. UJUNG TAMAN (Pos Ronda, Kolam Taman, & Balai Warga/Mushola: gx 10.6..14.6, gy 10.6..15.5)
+      // Kolam taman biru kecil
+      drawIsoTile(ctx, 11.0, 11.0, 1.3, 1.1, '#60A5FA', '#E2E8F0');
+      // Pos Ronda dengan atap terakota
+      drawHouse(ctx, 13.0, 11.0, 1.3, 1.3, 16, 10, '#FAF6EE', '#E2D5BE', '#C84B31', '#9E3822', isNight);
+      // Balai Warga / Mushola berkubah hijau
+      drawHouse(ctx, 11.2, 13.0, 2.6, 1.8, 24, 12, '#FFFFFF', '#E5E7EB', '#3B7A57', '#26593D', isNight);
+      const domeP = iso(12.5, 13.9);
+      ctx.fillStyle = '#2E6B47';
       ctx.beginPath();
-      ctx.roundRect(carPos.x - 7, carPos.y - 8, 14, 8, 3);
+      ctx.arc(domeP.x, domeP.y - 38, 8, Math.PI, 0);
       ctx.fill();
+      ctx.strokeStyle = '#14532D';
       ctx.stroke();
+      drawTree(ctx, 14.0, 14.4, 1.05);
 
-      const motoProgress = 14 - ((t * 1.8) % 14);
-      const motoPos = iso(motoProgress, 7.5);
+      // Gapura Merah Putih di Pintu Masuk Perempatan
+      drawIsoBox(ctx, 7.6, 7.6, 0.32, 0.32, 28, '#FFFFFF', '#DC2626', '#B91C1C');
+      drawIsoBox(ctx, 10.05, 7.6, 0.32, 0.32, 28, '#FFFFFF', '#DC2626', '#B91C1C');
+
+      // 8. Lampu Jalan di sepanjang trotoar
+      drawStreetLamp(ctx, 7.4, 3.2, isNight, isSunset);
+      drawStreetLamp(ctx, 7.4, 12.4, isNight, isSunset);
+      drawStreetLamp(ctx, 10.5, 4.0, isNight, isSunset);
+      drawStreetLamp(ctx, 10.5, 13.0, isNight, isSunset);
+      drawStreetLamp(ctx, 13.6, 7.4, isNight, isSunset);
+
+      // 9. Kendaraan & Warga berjalan di trotoar
+      const drawCar = (gx: number, gy: number, color: string) => {
+        const pos = iso(gx, gy);
+        if (isNight) {
+          const hl = ctx.createRadialGradient(pos.x, pos.y - 2, 1, pos.x + 8, pos.y + 4, 18);
+          hl.addColorStop(0, 'rgba(254, 240, 138, 0.6)');
+          hl.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = hl;
+          ctx.beginPath();
+          ctx.arc(pos.x + 4, pos.y + 2, 18, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = color;
+        ctx.strokeStyle = '#1F2937';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(pos.x - 8, pos.y - 9, 16, 9, 3);
+        ctx.fill();
+        ctx.stroke();
+        // Kaca mobil
+        ctx.fillStyle = '#BAE6FD';
+        ctx.fillRect(pos.x - 4, pos.y - 8, 8, 4);
+      };
+
+      drawCar(8.45, (t * 1.5) % 16.5, '#C84B31');
+      drawCar(9.55, 16.5 - ((t * 1.3 + 6) % 16.5), '#2563EB');
+      drawCar((t * 1.7 + 2) % 14.5, 8.45, '#16A34A'); // Ojol / Angkot hijau
+
+      // Warga berjalan kaki di trotoar
+      const walker1 = iso(7.5, 2 + ((t * 0.45) % 11));
       ctx.fillStyle = '#F59E0B';
+      ctx.fillRect(walker1.x - 2, walker1.y - 7, 4, 6);
+      ctx.fillStyle = '#2B2623';
       ctx.beginPath();
-      ctx.arc(motoPos.x, motoPos.y - 4, 4, 0, Math.PI * 2);
+      ctx.arc(walker1.x, walker1.y - 9, 2.2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
 
-      // 4. Label Blok & Pin Kasus Aktif (!)
+      const walker2 = iso(10.5, 13 - ((t * 0.4) % 9));
+      ctx.fillStyle = '#EC4899';
+      ctx.fillRect(walker2.x - 2, walker2.y - 7, 4, 6);
+      ctx.fillStyle = '#2B2623';
+      ctx.beginPath();
+      ctx.arc(walker2.x, walker2.y - 9, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 10. Label Lokasi & Kawasan bergaya Papi Kos
+      const pPerempatan = iso(9.0, 9.0);
+      drawPillLabel(ctx, pPerempatan.x, pPerempatan.y + 4, 'PEREMPATAN', '#4F46E5');
+
+      const pKali = iso(16.2, 11.4);
+      drawPillLabel(ctx, pKali.x, pKali.y, 'TEPI KALI RT', '#0284C7');
+
+      const pSegera = iso(1.2, 2.4);
+      drawPillLabel(ctx, pSegera.x, pSegera.y - 46, '🔒 KAWASAN RW • M2', '#374151', '#F9FAFB', '#9CA3AF');
+
+      // 11. Label 4 Blok, Status Chip, & Pin Kasus Aktif (!)
       const nextHitZones: { blokId: string; sx: number; sy: number; r: number }[] = [];
       for (const blok of run.blokWarga) {
         const anchor = BLOCK_ANCHORS[blok.id];
         if (!anchor) continue;
         const p = iso(anchor.gx, anchor.gy);
-        const labelY = p.y - 36;
+        const labelY = p.y - 42;
         drawPillLabel(ctx, p.x, labelY, anchor.short, anchor.color);
 
-        // Simpan posisi layar untuk deteksi klik
         nextHitZones.push({
           blokId: blok.id,
           sx: originX + p.x * zoom,
           sy: originY + labelY * zoom,
-          r: 42 * zoom,
+          r: 46 * zoom,
         });
 
-        // Cek apakah ada kasus menunggu di blok ini
-        const adaKasus = run.kasusAktif.some(
+        // Cek kasus aktif pada blok ini
+        const kasusBlok = run.kasusAktif.find(
           (k) => k.blokTargetId === blok.id && k.status === 'menunggu'
         );
-        if (adaKasus) {
+        if (kasusBlok) {
+          const def = casesPool.find((c) => c.id === kasusBlok.kasusId);
           const bounce = Math.sin(t * 5) * 3;
-          const pinY = labelY - 22 + bounce;
-          ctx.beginPath();
-          ctx.arc(p.x, pinY, 10, 0, Math.PI * 2);
-          ctx.fillStyle = '#EF4444';
-          ctx.fill();
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = 'bold 12px "Segoe UI", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('!', p.x, pinY + 0.5);
+          const pinY = labelY - 24 + bounce;
+          const singkat = def ? def.judul.slice(0, 22) + (def.judul.length > 22 ? '…' : '') : 'Laporan Baru!';
+          drawStatusChip(ctx, p.x, pinY, `❗ ${singkat}`, '#FEF08A', '#7C2D12');
         }
       }
       hitZones = nextHitZones;
 
       ctx.restore();
 
-      // 5. Partikel hujan ringan jika musim hujan
+      // 12. Overlay Hujan / Nuansa Malam Ringan
       if (isRain) {
         ctx.save();
         ctx.scale(dpr, dpr);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.42)';
         ctx.lineWidth = 1;
-        for (let i = 0; i < 45; i++) {
-          const rx = ((i * 97 + t * 140) % rect.width);
-          const ry = ((i * 53 + t * 320) % rect.height);
+        for (let i = 0; i < 55; i++) {
+          const rx = (i * 97 + t * 150) % rect.width;
+          const ry = (i * 53 + t * 340) % rect.height;
           ctx.beginPath();
           ctx.moveTo(rx, ry);
-          ctx.lineTo(rx - 4, ry + 12);
+          ctx.lineTo(rx - 4, ry + 13);
           ctx.stroke();
         }
         ctx.restore();
@@ -492,8 +786,8 @@
     const dx = e.clientX - lastPointer.x;
     const dy = e.clientY - lastPointer.y;
     dragDistance += Math.abs(dx) + Math.abs(dy);
-    camX = Math.max(-320, Math.min(320, camX + dx));
-    camY = Math.max(-240, Math.min(240, camY + dy));
+    camX = Math.max(-360, Math.min(360, camX + dx));
+    camY = Math.max(-260, Math.min(260, camY + dy));
     lastPointer = { x: e.clientX, y: e.clientY };
   }
 
@@ -524,7 +818,7 @@
   function handleWheel(e: WheelEvent) {
     e.preventDefault();
     const delta = e.deltaY > 0 ? -0.08 : 0.08;
-    zoom = Math.max(0.7, Math.min(1.75, Number((zoom + delta).toFixed(2))));
+    zoom = Math.max(0.65, Math.min(1.8, Number((zoom + delta).toFixed(2))));
   }
 </script>
 
@@ -538,20 +832,20 @@
     class="block h-full w-full cursor-grab touch-none active:cursor-grabbing"
   ></canvas>
 
-  <!-- Kontrol Zoom Peta di pojok kanan bawah/kiri -->
-  <div class="absolute bottom-24 left-3 z-20 flex flex-col gap-1.5 lg:bottom-6">
+  <!-- Kontrol Zoom & Reset Kamera di pojok kiri bawah -->
+  <div class="fixed bottom-24 left-3 z-20 flex flex-col gap-1.5 sm:bottom-6">
     <button
       type="button"
-      onclick={() => (zoom = Math.min(1.75, Number((zoom + 0.15).toFixed(2))))}
-      class="flex h-8 w-8 items-center justify-center rounded-full border border-[#C9B99F] bg-[#FAF6EE]/95 text-sm font-extrabold text-[#2B2623] shadow hover:bg-white"
+      onclick={() => (zoom = Math.min(1.8, Number((zoom + 0.15).toFixed(2))))}
+      class="flex h-9 w-9 items-center justify-center rounded-2xl border-2 border-[#D9CBB3] bg-white/95 text-base font-extrabold text-[#2B2623] shadow-md hover:bg-[#FAF6EE] active:scale-95"
       aria-label="Perbesar Peta"
     >
       +
     </button>
     <button
       type="button"
-      onclick={() => (zoom = Math.max(0.7, Number((zoom - 0.15).toFixed(2))))}
-      class="flex h-8 w-8 items-center justify-center rounded-full border border-[#C9B99F] bg-[#FAF6EE]/95 text-sm font-extrabold text-[#2B2623] shadow hover:bg-white"
+      onclick={() => (zoom = Math.max(0.65, Number((zoom - 0.15).toFixed(2))))}
+      class="flex h-9 w-9 items-center justify-center rounded-2xl border-2 border-[#D9CBB3] bg-white/95 text-base font-extrabold text-[#2B2623] shadow-md hover:bg-[#FAF6EE] active:scale-95"
       aria-label="Perkecil Peta"
     >
       −
@@ -560,10 +854,10 @@
       type="button"
       onclick={() => {
         camX = 0;
-        camY = 40;
-        zoom = 1.05;
+        camY = 25;
+        zoom = 1.0;
       }}
-      class="flex h-8 w-8 items-center justify-center rounded-full border border-[#C9B99F] bg-[#FAF6EE]/95 text-xs font-bold text-[#2B2623] shadow hover:bg-white"
+      class="flex h-9 w-9 items-center justify-center rounded-2xl border-2 border-[#D9CBB3] bg-white/95 text-sm font-bold text-[#2B2623] shadow-md hover:bg-[#FAF6EE] active:scale-95"
       title="Reset Kamera"
       aria-label="Reset Kamera"
     >
