@@ -66,12 +66,12 @@ export function hitungPemilihan(run: Run): HasilPemilihan {
 
   let penaltiUtang = 0;
   for (const u of run.utangPolitik) {
-    penaltiUtang += u.status === 'ditolak' ? 1.5 : 4;
+    penaltiUtang += u.status === 'ditolak' ? 2.0 : 5.0;
   }
 
   const lawan = run.tokohKunci.find((t) => t.isLawanPolitik);
-  const penaltiLawan = lawan && lawan.loyalitas < 45 ? (45 - lawan.loyalitas) * 0.25 : 0;
-  const penaltiHoaks = run.jumlahHoaksDibiarkan * 2;
+  const penaltiLawan = 6 + (lawan && lawan.loyalitas < 55 ? (55 - lawan.loyalitas) * 0.25 : 0);
+  const penaltiHoaks = run.jumlahHoaksDibiarkan * 2.5;
   const penaltiSkandalLawan = Number((penaltiUtang + penaltiLawan + penaltiHoaks).toFixed(2));
 
   const suaraMentah =

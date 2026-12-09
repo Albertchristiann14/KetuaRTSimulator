@@ -14,9 +14,9 @@ import {
 } from './schemas';
 
 export const BIAYA_OPERASIONAL_BULANAN = {
-  hansip: 800_000,
-  sampah: 550_000,
-  perawatan: 300_000,
+  hansip: 950_000,
+  sampah: 650_000,
+  perawatan: 350_000,
 } as const;
 
 export function clamp(n: number, min: number, max: number): number {
@@ -176,6 +176,13 @@ export function akhiriMinggu(
     catatan.push('Musim mudik Lebaran meningkatkan kerawanan rumah kosong.');
   }
 
+  // 4b. Tekanan lingkungan mingguan: jika keamanan/kebersihan sangat rendah, kepuasan turun tipis
+  for (const b of blokWarga) {
+    if (b.tingkatKeamanan < 45 || b.tingkatKebersihan < 45) {
+      b.kepuasan = clamp(b.kepuasan - 1, 0, 100);
+    }
+  }
+
   // 5. Loop Bulanan setiap Minggu ke-4 (PRD 6.4)
   let agendaBulanan: string | null = null;
   if (state.minggu === 4) {
@@ -183,7 +190,7 @@ export function akhiriMinggu(
     let totalTunggakanKK = 0;
 
     for (const b of blokWarga) {
-      const iuranPerKK = 35_000 + Math.round(b.rataEkonomi * 300);
+      const iuranPerKK = 32_000 + Math.round(b.rataEkonomi * 250);
       // Faktor kepatuhan dipengaruhi kepatuhan blok dan kepercayaan RT
       const faktorKepercayaan = kepercayaan < 40 ? 0.72 : kepercayaan < 60 ? 0.88 : 0.96;
       const rasioBayar = clamp((b.kepatuhanIuran / 100) * faktorKepercayaan, 0.35, 0.98);
