@@ -75,7 +75,7 @@ export function getWaTemplatesContent(): WaTemplates {
 
 export function getCasesContent(): Kasus[] {
   if (!cachedCases) {
-    cachedCases = z.array(KasusSchema).min(30).parse(casesRaw);
+    cachedCases = z.array(KasusSchema).min(70).parse(casesRaw);
   }
   return cachedCases;
 }
