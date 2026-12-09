@@ -71,7 +71,7 @@ export function hitungPemilihan(run: Run): HasilPemilihan {
   const penaltiKorupsi = run.jumlahPenggelapan * 4 + (run.terkenaAudit ? 10 : 0);
 
   const lawan = run.tokohKunci.find((t) => t.isLawanPolitik);
-  const penaltiLawan = 6 + (lawan && lawan.loyalitas < 55 ? (55 - lawan.loyalitas) * 0.25 : 0);
+  const penaltiLawan = 7.5 + (lawan && lawan.loyalitas < 55 ? (55 - lawan.loyalitas) * 0.25 : 0);
   const penaltiHoaks = run.jumlahHoaksDibiarkan * 2.5;
   const penaltiSkandalLawan = Number(
     (penaltiUtang + penaltiKorupsi + penaltiLawan + penaltiHoaks).toFixed(2)

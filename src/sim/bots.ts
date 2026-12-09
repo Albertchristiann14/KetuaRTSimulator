@@ -3,6 +3,7 @@ import {
   buatRunBaru,
   createRng,
   getCasesContent,
+  mulaiProyek,
   responPesanWA,
   Run,
   selesaikanKasusRun,
@@ -67,11 +68,11 @@ export function playBotRun(seed: string, bot: BotType): SimRunMetrics {
           const dipilih = botRng.pick(opsiTerjangkau);
           run = selesaikanKasusRun(run, def.id, dipilih.id).run;
         } else if (bot === 'rakus-hemat') {
-          // Rakus-hemat: ambil suap maksimal 2x atau saat kas tipis, selain itu pilih opsi non-tunda termurah & paling aman
+          // Ambil suap hanya jika kas menipis (<1.5jt), selain itu pilih opsi non-tunda dengan rasio manfaat/biaya terbaik
           const nonTunda = opsiTerjangkau.filter((o) => !o.adalahTunda);
           const kandidat = nonTunda.length > 0 ? nonTunda : opsiTerjangkau;
           const suap = kandidat.find((o) => o.adalahSuap);
-          if (suap && run.utangPolitik.length < 2 && (run.kas < 2_500_000 || botRng.chance(0.35))) {
+          if (suap && run.utangPolitik.length < 2 && (run.kas < 2_400_000 || botRng.chance(0.4))) {
             run = selesaikanKasusRun(run, def.id, suap.id).run;
           } else {
             const nonSuap = kandidat.filter((o) => !o.adalahSuap);
@@ -84,6 +85,19 @@ export function playBotRun(seed: string, bot: BotType): SimRunMetrics {
             );
             run = selesaikanKasusRun(run, def.id, pool[0].id).run;
           }
+        }
+      }
+      // 4. Sisa energi & kas surplus dipakai rakus-hemat untuk membangun proyek murah
+      if (bot === 'rakus-hemat' && run.kas >= 2_200_000 && run.energi >= 1) {
+        const pMurah = run.proyek.find(
+          (p) =>
+            p.status === 'tersedia' &&
+            p.biayaKas <= 950_000 &&
+            p.biayaEnergi <= run.energi &&
+            (p.minReputasiRW === undefined || run.reputasiRW >= p.minReputasiRW)
+        );
+        if (pMurah) {
+          run = mulaiProyek(run, pMurah.id).run;
         }
       }
     }

@@ -3,7 +3,9 @@ import {
   akhiriMingguRun,
   AlasanPerubahan,
   buatRunBaru,
+  gelapkanKasRT,
   kirimPengumumanWA,
+  mulaiProyek,
   responPesanWA,
   RingkasanMinggu,
   Run,
@@ -203,6 +205,30 @@ function createInitialStore() {
         await persist(res.run);
       } catch (err) {
         showToast(err instanceof Error ? err.message : 'Gagal memproses tagihan');
+      }
+    },
+    async mulaiProyek(proyekId: string) {
+      const curr = get(state).run;
+      try {
+        const res = mulaiProyek(curr, proyekId);
+        state.update((s) => ({ ...s, run: res.run }));
+        pushDeltas(res.perubahan);
+        showToast(res.pesan);
+        await persist(res.run);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Gagal memulai proyek');
+      }
+    },
+    async gelapkanKas() {
+      const curr = get(state).run;
+      try {
+        const res = gelapkanKasRT(curr);
+        state.update((s) => ({ ...s, run: res.run }));
+        pushDeltas(res.perubahan);
+        showToast(res.pesan);
+        await persist(res.run);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Gagal memproses mark-up kas');
       }
     },
     async mulaiRunBaru(seedInput?: string) {

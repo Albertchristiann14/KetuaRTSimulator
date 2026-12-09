@@ -48,6 +48,12 @@
         <span class="text-[#5C534B]">Pengaruh Tokoh Kunci (20%)</span>
         <span class="font-bold">{hasil.pengaruhTokohKunci}</span>
       </div>
+      {#if hasil.bonusIntegritas > 0}
+        <div class="flex justify-between border-b border-[#E2D5BE] pb-1">
+          <span class="text-[#2E6B47] font-semibold">Bonus Integritas (Bebas Suap & Proyek)</span>
+          <span class="font-bold text-[#2E6B47]">+{hasil.bonusIntegritas}</span>
+        </div>
+      {/if}
       <div class="flex justify-between border-b border-[#E2D5BE] pb-1">
         <span class="text-[#5C534B]">Penalti Skandal & Lawan</span>
         <span class="font-bold text-[#B91C1C]">-{hasil.penaltiSkandalLawan}</span>

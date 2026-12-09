@@ -656,6 +656,52 @@
       drawIsoBox(ctx, 7.6, 7.6, 0.32, 0.32, 28, '#FFFFFF', '#DC2626', '#B91C1C');
       drawIsoBox(ctx, 10.05, 7.6, 0.32, 0.32, 28, '#FFFFFF', '#DC2626', '#B91C1C');
 
+      // Visual Proyek Selesai di Peta 2D Isometrik (M2)
+      const selesaiIds = new Set(run.proyek.filter((p) => p.status === 'selesai').map((p) => p.id));
+      if (selesaiIds.has('proyek_gapura_rt')) {
+        const gA = iso(7.76, 7.76);
+        const gB = iso(10.2, 7.76);
+        ctx.strokeStyle = '#DC2626';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(gA.x, gA.y - 26);
+        ctx.lineTo(gB.x, gB.y - 26);
+        ctx.stroke();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      if (selesaiIds.has('proyek_cctv_perempatan')) {
+        const cp = iso(10.15, 10.15);
+        ctx.strokeStyle = '#1F2937';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cp.x, cp.y);
+        ctx.lineTo(cp.x, cp.y - 26);
+        ctx.stroke();
+        ctx.fillStyle = Math.floor(t * 3) % 2 === 0 ? '#EF4444' : '#7F1D1D';
+        ctx.beginPath();
+        ctx.arc(cp.x + 2, cp.y - 26, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (selesaiIds.has('proyek_bank_sampah')) {
+        drawIsoBox(ctx, 6.1, 13.6, 1.1, 1.0, 14, '#16A34A', '#15803D', '#166534');
+      }
+      if (selesaiIds.has('proyek_wifi_balai')) {
+        const wp = iso(12.5, 13.9);
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 1.4;
+        for (let r = 1; r <= 2; r++) {
+          ctx.beginPath();
+          ctx.arc(wp.x, wp.y - 46, r * 5 + (t * 4) % 4, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+        }
+      }
+      if (selesaiIds.has('proyek_lampu_jalan')) {
+        drawStreetLamp(ctx, 4.0, 7.4, isNight, isSunset);
+        drawStreetLamp(ctx, 4.0, 10.5, isNight, isSunset);
+      }
+
       // 8. Lampu Jalan di sepanjang trotoar
       drawStreetLamp(ctx, 7.4, 3.2, isNight, isSunset);
       drawStreetLamp(ctx, 7.4, 12.4, isNight, isSunset);
