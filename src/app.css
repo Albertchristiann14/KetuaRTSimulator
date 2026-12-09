@@ -13,15 +13,44 @@
 
   body {
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background-color: #ebe1cd;
+    background: radial-gradient(ellipse 120% 80% at 50% 0%, #f3ead8 0%, #ebe1cd 48%, #dfd1b8 100%);
     color: var(--tinta);
   }
 }
 
 .notebook-paper {
   background-color: var(--kertas);
-  background-image: linear-gradient(to bottom, transparent 31px, rgba(200, 180, 148, 0.22) 32px);
-  background-size: 100% 32px;
+  background-image:
+    linear-gradient(to bottom, transparent 31px, rgba(200, 180, 148, 0.22) 32px),
+    linear-gradient(135deg, rgba(200, 75, 49, 0.03) 0%, transparent 42%);
+  background-size: 100% 32px, 100% 100%;
+  box-shadow: 0 22px 48px rgba(43, 38, 35, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.hud-glass {
+  border: 2px solid rgba(217, 203, 179, 0.85);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 246, 238, 0.9) 100%);
+  box-shadow: 0 10px 28px rgba(43, 38, 35, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+}
+
+.resource-pill {
+  border: 1px solid #e2d5be;
+  background: linear-gradient(180deg, #fffdf8 0%, #faf6ee 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.map-control-dock button {
+  border: 2px solid #d9cbb3;
+  background: linear-gradient(180deg, #ffffff 0%, #faf6ee 100%);
+  box-shadow: 0 6px 14px rgba(43, 38, 35, 0.12);
+}
+
+.nav-dock-glass {
+  border: 2px solid rgba(217, 203, 179, 0.95);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(250, 246, 238, 0.94) 100%);
+  box-shadow: 0 14px 32px rgba(43, 38, 35, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px);
 }
 
 .stamp-badge {
@@ -51,4 +80,33 @@
 
 .animate-float-delta {
   animation: floatUpFade 1.8s ease-out forwards;
+}
+
+@keyframes panelRise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.panel-rise {
+  animation: panelRise 0.28s ease-out;
+}
+
+@keyframes pulseSoft {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(200, 75, 49, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(200, 75, 49, 0);
+  }
+}
+
+.nav-cta-pulse {
+  animation: pulseSoft 2.4s ease-in-out infinite;
 }

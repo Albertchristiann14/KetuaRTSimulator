@@ -39,10 +39,10 @@
 
 <header class="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-col items-center gap-1.5 px-2.5 pt-2.5">
   <!-- Pill Utama Atas bergaya Papi Kos -->
-  <div class="pointer-events-auto flex w-full max-w-[960px] flex-wrap items-center justify-between gap-2 rounded-3xl border-2 border-[#2B2623]/20 bg-white/95 px-2.5 py-1.5 shadow-xl backdrop-blur-md">
+  <div class="hud-glass pointer-events-auto flex w-full max-w-[960px] flex-wrap items-center justify-between gap-2 rounded-3xl px-2.5 py-1.5">
     <!-- Badge Kiri (Kuning-Olive khas Papi Kos) -->
     <div class="flex items-center gap-2">
-      <div class="rounded-2xl border-2 border-[#9A8424] bg-[#EBD95F] px-3 py-1 leading-tight shadow-xs">
+      <div class="rounded-2xl border-2 border-[#9A8424] bg-gradient-to-br from-[#F7E97A] to-[#EBD95F] px-3 py-1 leading-tight shadow-md">
         <div class="text-[11px] font-black tracking-wide text-[#2B2623]">RT 01 JAYA</div>
         <div class="text-[10px] font-bold text-[#4A423B]">Mgg {run.mingguKe}/48</div>
       </div>
@@ -68,17 +68,17 @@
 
     <!-- Tengah: Sumber Daya -->
     <div class="flex flex-wrap items-center gap-1.5">
-      <div class="flex items-center gap-1 rounded-full border border-[#E2D5BE] bg-[#FAF6EE] px-2.5 py-1 text-xs font-extrabold">
+      <div class="resource-pill flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold">
         <span>💰</span>
         <span class={run.kas < 0 ? 'text-[#B91C1C]' : 'text-[#2E6B47]'}>{formatKas(run.kas)}</span>
       </div>
 
-      <div class="flex items-center gap-1 rounded-full border border-[#E2D5BE] bg-[#FAF6EE] px-2.5 py-1 text-xs font-extrabold text-[#B45309]">
+      <div class="resource-pill flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold text-[#B45309]">
         <span>⚡</span>
         <span>{run.energi}/{run.energiMaks}</span>
       </div>
 
-      <div class="flex items-center gap-1 rounded-full border border-[#E2D5BE] bg-[#FAF6EE] px-2.5 py-1 text-xs font-extrabold text-[#2B2623]">
+      <div class="resource-pill flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold text-[#2B2623]">
         <span class="hidden text-[11px] tracking-tighter text-[#F59E0B] md:inline">
           {'★'.repeat(bintang)}{'☆'.repeat(5 - bintang)}
         </span>
@@ -86,7 +86,7 @@
         <span>{Math.round(run.kepercayaan)}</span>
       </div>
 
-      <div class="hidden items-center gap-1 rounded-full border border-[#E2D5BE] bg-[#FAF6EE] px-2.5 py-1 text-xs font-extrabold text-[#2B2623] sm:flex">
+      <div class="resource-pill hidden items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold text-[#2B2623] sm:flex">
         <span>🏛️</span>
         <span>RW {Math.round(run.reputasiRW)}</span>
       </div>

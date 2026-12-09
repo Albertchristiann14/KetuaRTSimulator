@@ -115,9 +115,9 @@
   {:else if panelTerbuka}
     <!-- Panel Drawer Mengambang (Bottom-sheet di Mobile, Sisi Kanan di Desktop) -->
     <section
-      class="notebook-paper fixed inset-x-2 bottom-24 z-20 flex max-h-[58dvh] flex-col overflow-hidden rounded-3xl border-2 border-[#D9CBB3] shadow-2xl lg:inset-x-auto lg:bottom-24 lg:right-5 lg:top-20 lg:max-h-none lg:w-[420px]"
+      class="notebook-paper panel-rise fixed inset-x-2 bottom-24 z-20 flex max-h-[58dvh] flex-col overflow-hidden rounded-3xl border-2 border-[#D9CBB3] lg:inset-x-auto lg:bottom-24 lg:right-5 lg:top-20 lg:max-h-none lg:w-[420px]"
     >
-      <div class="flex items-center justify-between border-b border-[#D9CBB3] bg-[#F6EEDF]/95 px-4 py-2.5">
+      <div class="flex items-center justify-between border-b border-[#D9CBB3] bg-gradient-to-r from-[#F6EEDF] to-[#FAF6EE] px-4 py-2.5">
         <span class="text-xs font-extrabold uppercase tracking-wider text-[#C84B31]">
           {state.tabAktif === 'laporan'
             ? '📋 Buku Laporan'

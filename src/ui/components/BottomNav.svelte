@@ -23,7 +23,7 @@
   class="pointer-events-none fixed inset-x-0 bottom-3 z-30 flex justify-center px-3"
   aria-label="Navigasi Utama"
 >
-  <div class="pointer-events-auto flex items-end gap-1.5 sm:gap-2">
+  <div class="nav-dock-glass pointer-events-auto flex items-end gap-1.5 rounded-3xl px-2 py-2 sm:gap-2">
     <!-- Laporan -->
     <button
       type="button"
@@ -68,7 +68,7 @@
     <button
       type="button"
       onclick={() => gameStore.akhiriMinggu()}
-      class="flex h-16 w-20 flex-col items-center justify-center rounded-2xl border-2 border-[#B45309] bg-gradient-to-b from-[#FDE047] to-[#F59E0B] text-[#2B2623] shadow-xl transition hover:brightness-105 active:scale-95 sm:w-24"
+      class="nav-cta-pulse flex h-16 w-20 flex-col items-center justify-center rounded-2xl border-2 border-[#B45309] bg-gradient-to-b from-[#FDE047] via-[#FBBF24] to-[#F59E0B] text-[#2B2623] shadow-xl transition hover:brightness-105 active:scale-95 sm:w-24"
     >
       <span class="text-xl leading-none">{mingguKe === 48 ? '🗳️' : '⏭️'}</span>
       <span class="mt-0.5 text-[10px] font-black leading-tight">

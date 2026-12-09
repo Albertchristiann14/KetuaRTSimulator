@@ -19,8 +19,8 @@
 
   let canvasEl: HTMLCanvasElement | undefined = $state();
   let camX = $state(0);
-  let camY = $state(25);
-  let zoom = $state(1.0);
+  let camY = $state(40);
+  let zoom = $state(0.92);
   let isDragging = $state(false);
   let lastPointer = { x: 0, y: 0 };
   let dragDistance = 0;
@@ -30,10 +30,13 @@
 
   const TILE_W = 68;
   const TILE_H = 34;
-  const GRID = 18;
+  const GRID = 26;
+  const ROAD_A = 12;
+  const ROAD_B = 13;
+  const CANAL_START = 21;
 
   // Bintang statis untuk langit malam
-  const STARS = Array.from({ length: 48 }, (_, i) => ({
+  const STARS = Array.from({ length: 72 }, (_, i) => ({
     x: ((i * 197 + 31) % 1000) / 1000,
     y: ((i * 89 + 17) % 420) / 1000,
     r: (i % 3) * 0.55 + 0.7,
@@ -407,6 +410,94 @@
     ctx.fill();
   }
 
+  function drawBush(ctx: CanvasRenderingContext2D, gx: number, gy: number, scale = 1) {
+    const p = iso(gx, gy);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y - 6 * scale, 5 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = '#4DA368';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(p.x - 4 * scale, p.y - 4 * scale, 4 * scale, 0, Math.PI * 2);
+    ctx.arc(p.x + 3.5 * scale, p.y - 5 * scale, 3.5 * scale, 0, Math.PI * 2);
+    ctx.fillStyle = '#6BC586';
+    ctx.fill();
+  }
+
+  function drawMotorbike(ctx: CanvasRenderingContext2D, gx: number, gy: number, color: string) {
+    const p = iso(gx, gy);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(p.x - 3, p.y - 1, 3, 1.6, 0, 0, Math.PI * 2);
+    ctx.ellipse(p.x + 4, p.y, 3, 1.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1F2937';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(p.x - 3, p.y - 1);
+    ctx.lineTo(p.x + 2, p.y - 5);
+    ctx.lineTo(p.x + 4, p.y);
+    ctx.stroke();
+  }
+
+  function drawMasjidKecil(ctx: CanvasRenderingContext2D, gx: number, gy: number, isNight: boolean) {
+    drawIsoBox(ctx, gx, gy, 2.4, 1.8, 20, '#F8FAFC', '#E2E8F0', '#CBD5E1');
+    const dm = iso(gx + 1.2, gy + 0.9);
+    ctx.fillStyle = '#2E6B47';
+    ctx.beginPath();
+    ctx.arc(dm.x, dm.y - 28, 9, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = isNight ? '#FDE047' : '#BAE6FD';
+    const wP = iso(gx + 0.5, gy + 1.8);
+    ctx.fillRect(wP.x - 3, wP.y - 16, 5, 6);
+  }
+
+  function drawSekolah(ctx: CanvasRenderingContext2D, gx: number, gy: number, isNight: boolean) {
+    drawIsoBox(ctx, gx, gy, 3.0, 2.0, 26, '#FEF9C3', '#FDE68A', '#FCD34D');
+    drawIsoBox(ctx, gx + 0.15, gy + 0.15, 2.7, 1.7, 4, '#FBBF24', '#F59E0B', '#D97706');
+    const flag = iso(gx + 2.6, gy + 0.3);
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(flag.x, flag.y - 30);
+    ctx.lineTo(flag.x, flag.y - 6);
+    ctx.stroke();
+    ctx.fillStyle = '#DC2626';
+    ctx.fillRect(flag.x, flag.y - 28, 7, 5);
+    const winColor = isNight ? '#FEF08A' : '#93C5FD';
+    const wp = iso(gx + 1.5, gy + 2.0);
+    ctx.fillStyle = winColor;
+    ctx.fillRect(wp.x - 5, wp.y - 18, 8, 6);
+  }
+
+  function drawPasar(ctx: CanvasRenderingContext2D, gx: number, gy: number) {
+    for (let i = 0; i < 4; i++) {
+      drawIsoBox(ctx, gx + i * 0.85, gy, 0.75, 1.2, 14, '#FAF6EE', '#E8DCC6', '#D6C8AE');
+      drawIsoBox(ctx, gx + i * 0.85 - 0.02, gy + 1.15, 0.8, 0.35, 7, i % 2 === 0 ? '#DC2626' : '#F8FAFC', '#B91C1C', '#E2E8F0');
+    }
+  }
+
+  function tileTerrain(gx: number, gy: number, t: number): { fill: string; stroke: string | null } {
+    const isRoadX = gx === ROAD_A || gx === ROAD_B;
+    const isRoadY = gy === ROAD_A || gy === ROAD_B;
+    const isSidewalk =
+      !isRoadX &&
+      !isRoadY &&
+      (gx === ROAD_A - 1 || gx === ROAD_B + 1 || gy === ROAD_A - 1 || gy === ROAD_B + 1) &&
+      gx < CANAL_START;
+    if (gx >= CANAL_START) {
+      const wave = Math.sin(t * 2 + gy * 0.9 + gx * 0.4) > 0 ? '#57ACC9' : '#4E9FBE';
+      return { fill: wave, stroke: 'rgba(255,255,255,0.12)' };
+    }
+    if (isRoadX || isRoadY) return { fill: '#2D3138', stroke: '#25282E' };
+    if (isSidewalk) return { fill: '#D8D3C8', stroke: 'rgba(43,38,35,0.12)' };
+    if (gx >= 16 && gx <= 19 && gy >= 16 && gy <= 19) return { fill: '#7EC86F', stroke: null };
+    if (gx >= 1 && gx <= 5 && gy >= 20 && gy <= 24) return { fill: '#E8D5B0', stroke: 'rgba(120,90,50,0.15)' };
+    if (gx <= 5 && gy <= 5) return { fill: (gx + gy) % 2 === 0 ? '#A8C98A' : '#9BBF7E', stroke: null };
+    if (gy >= 22 && gx < CANAL_START) return { fill: '#B5D899', stroke: null };
+    const checker = (gx + gy) % 2 === 0;
+    return { fill: checker ? '#9BD47B' : '#92CC72', stroke: 'rgba(43,38,35,0.08)' };
+  }
+
   function drawPillLabel(
     ctx: CanvasRenderingContext2D,
     x: number,
@@ -460,10 +551,10 @@
   }
 
   const BLOCK_ANCHORS: Record<string, { gx: number; gy: number; color: string; short: string }> = {
-    blok_depan: { gx: 4.0, gy: 4.5, color: '#2E6B47', short: 'BLOK DEPAN' },
-    gang_dalam: { gx: 4.2, gy: 12.2, color: '#D97706', short: 'GANG DALAM' },
-    area_kos: { gx: 11.4, gy: 4.2, color: '#C84B31', short: 'AREA KOS UTAMA' },
-    ujung_taman: { gx: 11.8, gy: 12.0, color: '#2563EB', short: 'UJUNG TAMAN' },
+    blok_depan: { gx: 5.2, gy: 5.4, color: '#2E6B47', short: 'BLOK DEPAN' },
+    gang_dalam: { gx: 5.4, gy: 17.2, color: '#D97706', short: 'GANG DALAM' },
+    area_kos: { gx: 17.2, gy: 5.2, color: '#C84B31', short: 'AREA KOS' },
+    ujung_taman: { gx: 17.4, gy: 17.0, color: '#2563EB', short: 'UJUNG TAMAN' },
   };
 
   let hitZones: { blokId: string; sx: number; sy: number; r: number }[] = [];
@@ -541,126 +632,123 @@
         ctx.ellipse(c1, 84, 46, 15, 0, 0, Math.PI * 2);
         ctx.ellipse(c1 + 22, 78, 28, 13, 0, 0, Math.PI * 2);
         ctx.fill();
+        const c2 = ((t * 4.2 + rect.width * 0.55) % (rect.width + 180)) - 90;
+        ctx.beginPath();
+        ctx.ellipse(c2, 112, 38, 12, 0, 0, Math.PI * 2);
+        ctx.ellipse(c2 + 18, 106, 22, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       // Transformasi kamera
       const originX = rect.width / 2 + camX;
-      const originY = rect.height / 2 - 225 * zoom + camY;
+      const originY = rect.height / 2 - 310 * zoom + camY;
       ctx.translate(originX, originY);
       ctx.scale(zoom, zoom);
 
-      // 2. Grid Tanah, Trotoar, Jalan Aspal, & Tepi Kali
+      // 2. Grid tanah luas (26×26): jalan utama, trotoar, pasar, taman, & kali
       for (let gx = 0; gx < GRID; gx++) {
         for (let gy = 0; gy < GRID; gy++) {
-          const isRoadX = gx === 8 || gx === 9;
-          const isRoadY = gy === 8 || gy === 9;
-          const isSidewalk =
-            !isRoadX &&
-            !isRoadY &&
-            (gx === 7 || gx === 10 || gy === 7 || gy === 10) &&
-            gx < 15;
-          const isCanal = gx >= 15;
-
-          if (isCanal) {
-            const wave = Math.sin(t * 2 + gy * 0.9) > 0 ? '#57ACC9' : '#4E9FBE';
-            drawIsoTile(ctx, gx, gy, 1, 1, wave, 'rgba(255,255,255,0.12)');
-          } else if (isRoadX || isRoadY) {
-            drawIsoTile(ctx, gx, gy, 1, 1, '#2D3138', '#25282E');
-          } else if (isSidewalk) {
-            drawIsoTile(ctx, gx, gy, 1, 1, '#D8D3C8', 'rgba(43,38,35,0.12)');
-          } else if (gx >= 11 && gx <= 14 && gy >= 11 && gy <= 14) {
-            drawIsoTile(ctx, gx, gy, 1, 1, '#7EC86F');
-          } else {
-            const checker = (gx + gy) % 2 === 0;
-            drawIsoTile(ctx, gx, gy, 1, 1, checker ? '#9BD47B' : '#92CC72');
-          }
+          const ter = tileTerrain(gx, gy, t);
+          drawIsoTile(ctx, gx, gy, 1, 1, ter.fill, ter.stroke);
         }
       }
 
-      // Marka jalan putih putus-putus & zebra cross di Perempatan
+      // Marka jalan & zebra cross di perempatan utama
       ctx.strokeStyle = '#F8FAFC';
       ctx.lineWidth = 1.6;
       ctx.setLineDash([8, 7]);
-      let pA = iso(9, 0.2);
-      let pB = iso(9, 17.5);
+      let pA = iso(ROAD_B, 0.4);
+      let pB = iso(ROAD_B, GRID - 0.6);
       ctx.beginPath();
       ctx.moveTo(pA.x, pA.y);
       ctx.lineTo(pB.x, pB.y);
       ctx.stroke();
-
-      pA = iso(0.2, 9);
-      pB = iso(14.8, 9);
+      pA = iso(0.4, ROAD_B);
+      pB = iso(CANAL_START - 0.4, ROAD_B);
       ctx.beginPath();
       ctx.moveTo(pA.x, pA.y);
       ctx.lineTo(pB.x, pB.y);
       ctx.stroke();
       ctx.setLineDash([]);
-
-      // Zebra cross di perempatan
       for (let z = 0; z < 4; z++) {
-        drawIsoTile(ctx, 8.15 + z * 0.45, 7.65, 0.24, 0.35, '#F8FAFC', null);
-        drawIsoTile(ctx, 7.65, 8.15 + z * 0.45, 0.35, 0.24, '#F8FAFC', null);
+        drawIsoTile(ctx, ROAD_A + 0.15 + z * 0.45, ROAD_A - 0.35, 0.24, 0.35, '#F8FAFC', null);
+        drawIsoTile(ctx, ROAD_A - 0.35, ROAD_A + 0.15 + z * 0.45, 0.35, 0.24, '#F8FAFC', null);
       }
 
-      // Jembatan Tepi Kali dengan pagar kuning-putih seperti Papi Kos
-      drawIsoBox(ctx, 14.9, 8.1, 2.8, 1.8, 6, '#CBD5E1', '#94A3B8', '#64748B');
-      drawIsoBox(ctx, 15.0, 8.05, 2.6, 0.12, 11, '#FACC15', '#EAB308', '#CA8A04');
-      drawIsoBox(ctx, 15.0, 9.82, 2.6, 0.12, 11, '#FACC15', '#EAB308', '#CA8A04');
+      // Jembatan & jalur tepi kali (kanan peta)
+      drawIsoBox(ctx, 20.6, ROAD_A + 0.1, 3.2, 2.0, 7, '#CBD5E1', '#94A3B8', '#64748B');
+      drawIsoBox(ctx, 20.7, ROAD_A + 0.05, 3.0, 0.14, 12, '#FACC15', '#EAB308', '#CA8A04');
+      drawIsoBox(ctx, 20.7, ROAD_B + 0.75, 3.0, 0.14, 12, '#FACC15', '#EAB308', '#CA8A04');
+      drawIsoTile(ctx, 21.2, 15.5, 3.5, 2.2, '#86EFAC', 'rgba(255,255,255,0.35)');
 
-      // 3. Gedung Latar Belakang (Kawasan Tetangga / Segera Hadir M2)
-      drawBackgroundBlock(ctx, 0.2, 0.4, 2.0, 1.6, 44, isNight);
-      drawBackgroundBlock(ctx, 0.2, 2.5, 2.0, 1.6, 48, isNight);
-      drawBackgroundBlock(ctx, 0.2, 4.6, 2.0, 1.6, 40, isNight);
+      // Kawasan RW tetangga (utara-barat) — skyline lebih hidup
+      drawBackgroundBlock(ctx, 0.3, 0.3, 2.2, 1.7, 46, isNight);
+      drawBackgroundBlock(ctx, 0.4, 2.4, 2.1, 1.6, 50, isNight);
+      drawBackgroundBlock(ctx, 2.5, 0.5, 2.0, 1.5, 42, isNight);
+      drawBackgroundBlock(ctx, 2.6, 2.8, 1.9, 1.5, 38, isNight);
+      drawMasjidKecil(ctx, 0.8, 4.2, isNight);
+      drawSekolah(ctx, 6.2, 0.6, isNight);
 
-      // 4. BLOK DEPAN (Perumahan rapi: gx 2.8..6.8, gy 1..6.8)
-      drawHouse(ctx, 3.0, 1.2, 1.8, 1.6, 20, 13, '#FBF6EB', '#E4D8C1', '#C84B31', '#9E3822', isNight, true);
-      drawHouse(ctx, 5.1, 1.2, 1.7, 1.6, 20, 13, '#FFFDF7', '#E8DEC9', '#2E6B47', '#204E33', isNight);
-      drawHouse(ctx, 3.0, 3.4, 1.9, 1.6, 21, 13, '#F8F0E0', '#E0D2B8', '#D97706', '#B45309', isNight);
-      drawHouse(ctx, 5.2, 3.6, 1.6, 1.6, 19, 12, '#FAF6EE', '#DFD3BC', '#C84B31', '#9E3822', isNight);
-      drawTree(ctx, 3.4, 6.2, 0.95);
-      drawTree(ctx, 6.2, 6.2, 1.0);
+      // BLOK DEPAN — perumahan lebih rapat
+      const depanHouses: [number, number, string, string, string, string, boolean][] = [
+        [4.2, 2.4, '#FBF6EB', '#E4D8C1', '#C84B31', '#9E3822', true],
+        [6.4, 2.3, '#FFFDF7', '#E8DEC9', '#2E6B47', '#204E33', false],
+        [4.0, 4.6, '#F8F0E0', '#E0D2B8', '#D97706', '#B45309', false],
+        [6.5, 4.8, '#FAF6EE', '#DFD3BC', '#C84B31', '#9E3822', false],
+        [2.6, 3.2, '#F5EFE2', '#DFD3BC', '#2563EB', '#1D4ED8', true],
+        [7.8, 6.2, '#FFF7ED', '#FDE8C8', '#2E6B47', '#204E33', false],
+      ];
+      for (const h of depanHouses) {
+        drawHouse(ctx, h[0], h[1], 1.7, 1.5, 20, 12, h[2], h[3], h[4], h[5], isNight, h[6]);
+      }
+      for (let i = 0; i < 5; i++) drawTree(ctx, 3.2 + i * 1.1, 7.4 + (i % 2) * 0.4, 0.85 + (i % 3) * 0.08);
 
-      // 5. AREA KOS UTAMA (Gedung Hero Cutaway 3 Lantai + Kos Samping: gx 10.6..14.6, gy 1..6.8)
-      drawCutawayKosUtama(ctx, 10.8, 1.5, isNight, t);
-      drawHouse(ctx, 11.2, 4.6, 2.4, 1.7, 24, 12, '#F5EFE2', '#DFD3BC', '#B45309', '#92400E', isNight, true);
-      drawTree(ctx, 14.2, 2.2, 0.9);
-      drawTree(ctx, 14.1, 6.0, 0.95);
+      // AREA KOS — cutaway + cluster kos-kosan
+      drawCutawayKosUtama(ctx, 16.4, 2.2, isNight, t);
+      drawHouse(ctx, 16.8, 5.4, 2.4, 1.7, 24, 12, '#F5EFE2', '#DFD3BC', '#B45309', '#92400E', isNight, true);
+      drawHouse(ctx, 18.6, 2.0, 1.6, 1.4, 22, 11, '#FAF6EE', '#E5D9C3', '#C84B31', '#9E3822', isNight);
+      drawHouse(ctx, 19.2, 4.8, 1.5, 1.4, 21, 11, '#F8FAFC', '#E2E8F0', '#2E6B47', '#204E33', isNight, true);
+      drawTree(ctx, 19.8, 3.0, 1.0);
+      drawTree(ctx, 19.6, 6.8, 0.95);
 
-      // 6. GANG DALAM (Rumah Kampung, Lapangan Kecil, & Warung Tenda Merah-Putih: gx 1..6.8, gy 10.6..15.5)
-      // Lapangan olahraga mini bergaris putih
-      drawIsoTile(ctx, 1.2, 10.8, 2.4, 1.8, '#4D9E65', '#FFFFFF');
-      drawHouse(ctx, 4.1, 10.8, 2.0, 1.6, 19, 12, '#F3E8D2', '#DECFAF', '#C84B31', '#9E3822', isNight);
-      drawHouse(ctx, 1.4, 13.2, 2.1, 1.6, 19, 12, '#EFE2C8', '#D8C7A8', '#2E6B47', '#204E33', isNight, true);
-      // Warung kelontong dengan tenda merah-putih
-      drawIsoBox(ctx, 4.3, 13.2, 2.1, 1.5, 18, '#FAF6EE', '#E5D9C3', '#D1C2A6');
-      drawIsoBox(ctx, 4.2, 14.65, 2.2, 0.45, 8, '#DC2626', '#B91C1C', '#991B1B');
-      drawTree(ctx, 6.6, 12.6, 0.9);
+      // GANG DALAM — kampung, lapangan, warung
+      drawIsoTile(ctx, 2.4, 15.6, 2.8, 2.0, '#4D9E65', '#FFFFFF');
+      drawHouse(ctx, 5.4, 15.6, 2.0, 1.6, 19, 12, '#F3E8D2', '#DECFAF', '#C84B31', '#9E3822', isNight);
+      drawHouse(ctx, 2.6, 18.0, 2.1, 1.6, 19, 12, '#EFE2C8', '#D8C7A8', '#2E6B47', '#204E33', isNight, true);
+      drawHouse(ctx, 7.4, 17.8, 1.8, 1.5, 18, 11, '#FEF3C7', '#FDE68A', '#D97706', '#B45309', isNight);
+      drawIsoBox(ctx, 5.6, 18.0, 2.1, 1.5, 18, '#FAF6EE', '#E5D9C3', '#D1C2A6');
+      drawIsoBox(ctx, 5.5, 19.45, 2.2, 0.45, 8, '#DC2626', '#B91C1C', '#991B1B');
+      drawTree(ctx, 8.0, 16.8, 0.95);
+      drawBush(ctx, 3.8, 20.2, 1.1);
 
-      // 7. UJUNG TAMAN (Pos Ronda, Kolam Taman, & Balai Warga/Mushola: gx 10.6..14.6, gy 10.6..15.5)
-      // Kolam taman biru kecil
-      drawIsoTile(ctx, 11.0, 11.0, 1.3, 1.1, '#60A5FA', '#E2E8F0');
-      // Pos Ronda dengan atap terakota
-      drawHouse(ctx, 13.0, 11.0, 1.3, 1.3, 16, 10, '#FAF6EE', '#E2D5BE', '#C84B31', '#9E3822', isNight);
-      // Balai Warga / Mushola berkubah hijau
-      drawHouse(ctx, 11.2, 13.0, 2.6, 1.8, 24, 12, '#FFFFFF', '#E5E7EB', '#3B7A57', '#26593D', isNight);
-      const domeP = iso(12.5, 13.9);
+      // UJUNG TAMAN — kolam, pos ronda, balai warga
+      drawIsoTile(ctx, 16.4, 16.2, 1.5, 1.2, '#60A5FA', '#E2E8F0');
+      drawHouse(ctx, 18.6, 16.0, 1.3, 1.3, 16, 10, '#FAF6EE', '#E2D5BE', '#C84B31', '#9E3822', isNight);
+      drawHouse(ctx, 16.6, 18.0, 2.6, 1.8, 24, 12, '#FFFFFF', '#E5E7EB', '#3B7A57', '#26593D', isNight);
+      const domeP = iso(17.9, 18.9);
       ctx.fillStyle = '#2E6B47';
       ctx.beginPath();
       ctx.arc(domeP.x, domeP.y - 38, 8, Math.PI, 0);
       ctx.fill();
       ctx.strokeStyle = '#14532D';
       ctx.stroke();
-      drawTree(ctx, 14.0, 14.4, 1.05);
+      for (let i = 0; i < 6; i++) drawTree(ctx, 17.8 + (i % 3) * 0.9, 19.6 + Math.floor(i / 3) * 1.1, 0.9 + (i % 2) * 0.1);
+      drawBush(ctx, 19.8, 17.2, 1.05);
 
-      // Gapura Merah Putih di Pintu Masuk Perempatan
-      drawIsoBox(ctx, 7.6, 7.6, 0.32, 0.32, 28, '#FFFFFF', '#DC2626', '#B91C1C');
-      drawIsoBox(ctx, 10.05, 7.6, 0.32, 0.32, 28, '#FFFFFF', '#DC2626', '#B91C1C');
+      // Pasar sore & terminal ojek (selatan)
+      drawPasar(ctx, 1.6, 21.0);
+      drawIsoBox(ctx, 8.2, 22.4, 2.5, 1.6, 12, '#E5E7EB', '#CBD5E1', '#94A3B8');
+      drawPillLabel(ctx, iso(4.5, 22.2).x, iso(4.5, 22.2).y - 18, 'PASAR PAGI', '#B45309');
+
+      // Gapura pintu masuk RT di perempatan
+      drawIsoBox(ctx, 10.6, 10.6, 0.34, 0.34, 30, '#FFFFFF', '#DC2626', '#B91C1C');
+      drawIsoBox(ctx, 13.05, 10.6, 0.34, 0.34, 30, '#FFFFFF', '#DC2626', '#B91C1C');
 
       // Visual Proyek Selesai di Peta 2D Isometrik (M2)
       const selesaiIds = new Set(run.proyek.filter((p) => p.status === 'selesai').map((p) => p.id));
       if (selesaiIds.has('proyek_gapura_rt')) {
-        const gA = iso(7.76, 7.76);
-        const gB = iso(10.2, 7.76);
+        const gA = iso(10.76, 10.76);
+        const gB = iso(13.2, 10.76);
         ctx.strokeStyle = '#DC2626';
         ctx.lineWidth = 5;
         ctx.beginPath();
@@ -672,7 +760,7 @@
         ctx.stroke();
       }
       if (selesaiIds.has('proyek_cctv_perempatan')) {
-        const cp = iso(10.15, 10.15);
+        const cp = iso(13.15, 13.15);
         ctx.strokeStyle = '#1F2937';
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -685,10 +773,10 @@
         ctx.fill();
       }
       if (selesaiIds.has('proyek_bank_sampah')) {
-        drawIsoBox(ctx, 6.1, 13.6, 1.1, 1.0, 14, '#16A34A', '#15803D', '#166534');
+        drawIsoBox(ctx, 9.1, 16.6, 1.1, 1.0, 14, '#16A34A', '#15803D', '#166534');
       }
       if (selesaiIds.has('proyek_wifi_balai')) {
-        const wp = iso(12.5, 13.9);
+        const wp = iso(17.9, 18.9);
         ctx.strokeStyle = '#38BDF8';
         ctx.lineWidth = 1.4;
         for (let r = 1; r <= 2; r++) {
@@ -698,16 +786,24 @@
         }
       }
       if (selesaiIds.has('proyek_lampu_jalan')) {
-        drawStreetLamp(ctx, 4.0, 7.4, isNight, isSunset);
-        drawStreetLamp(ctx, 4.0, 10.5, isNight, isSunset);
+        drawStreetLamp(ctx, 7.0, 10.4, isNight, isSunset);
+        drawStreetLamp(ctx, 7.0, 13.5, isNight, isSunset);
+        drawStreetLamp(ctx, 17.0, 10.4, isNight, isSunset);
       }
 
-      // 8. Lampu Jalan di sepanjang trotoar
-      drawStreetLamp(ctx, 7.4, 3.2, isNight, isSunset);
-      drawStreetLamp(ctx, 7.4, 12.4, isNight, isSunset);
-      drawStreetLamp(ctx, 10.5, 4.0, isNight, isSunset);
-      drawStreetLamp(ctx, 10.5, 13.0, isNight, isSunset);
-      drawStreetLamp(ctx, 13.6, 7.4, isNight, isSunset);
+      // Lampu jalan di trotoar utama
+      const lampSpots: [number, number][] = [
+        [11, 4.2],
+        [11, 20.5],
+        [14.2, 4.8],
+        [14.2, 19.8],
+        [4.2, 11],
+        [19.5, 11],
+        [4.2, 14.2],
+        [19.5, 14.2],
+        [8.0, 21.5],
+      ];
+      for (const [lx, ly] of lampSpots) drawStreetLamp(ctx, lx, ly, isNight, isSunset);
 
       // 9. Kendaraan & Warga berjalan di trotoar
       const drawCar = (gx: number, gy: number, color: string) => {
@@ -733,12 +829,14 @@
         ctx.fillRect(pos.x - 4, pos.y - 8, 8, 4);
       };
 
-      drawCar(8.45, (t * 1.5) % 16.5, '#C84B31');
-      drawCar(9.55, 16.5 - ((t * 1.3 + 6) % 16.5), '#2563EB');
-      drawCar((t * 1.7 + 2) % 14.5, 8.45, '#16A34A'); // Ojol / Angkot hijau
+      const roadLen = GRID - 1.2;
+      drawCar(ROAD_A + 0.45, (t * 1.5) % roadLen, '#C84B31');
+      drawCar(ROAD_B + 0.55, roadLen - ((t * 1.3 + 6) % roadLen), '#2563EB');
+      drawCar((t * 1.7 + 2) % (CANAL_START - 1), ROAD_A + 0.45, '#16A34A');
+      drawMotorbike(11.2, 5 + ((t * 0.9) % 16), '#F97316');
+      drawMotorbike(14.2, 20 - ((t * 0.75) % 14), '#8B5CF6');
 
-      // Warga berjalan kaki di trotoar
-      const walker1 = iso(7.5, 2 + ((t * 0.45) % 11));
+      const walker1 = iso(11.0, 3 + ((t * 0.45) % 18));
       ctx.fillStyle = '#F59E0B';
       ctx.fillRect(walker1.x - 2, walker1.y - 7, 4, 6);
       ctx.fillStyle = '#2B2623';
@@ -746,7 +844,7 @@
       ctx.arc(walker1.x, walker1.y - 9, 2.2, 0, Math.PI * 2);
       ctx.fill();
 
-      const walker2 = iso(10.5, 13 - ((t * 0.4) % 9));
+      const walker2 = iso(14.2, 22 - ((t * 0.4) % 14));
       ctx.fillStyle = '#EC4899';
       ctx.fillRect(walker2.x - 2, walker2.y - 7, 4, 6);
       ctx.fillStyle = '#2B2623';
@@ -754,15 +852,25 @@
       ctx.arc(walker2.x, walker2.y - 9, 2.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // 10. Label Lokasi & Kawasan bergaya Papi Kos
-      const pPerempatan = iso(9.0, 9.0);
-      drawPillLabel(ctx, pPerempatan.x, pPerempatan.y + 4, 'PEREMPATAN', '#4F46E5');
+      const walker3 = iso(3 + ((t * 0.35) % 7), 14.2);
+      ctx.fillStyle = '#38BDF8';
+      ctx.fillRect(walker3.x - 2, walker3.y - 7, 4, 6);
+      ctx.fillStyle = '#2B2623';
+      ctx.beginPath();
+      ctx.arc(walker3.x, walker3.y - 9, 2.2, 0, Math.PI * 2);
+      ctx.fill();
 
-      const pKali = iso(16.2, 11.4);
-      drawPillLabel(ctx, pKali.x, pKali.y, 'TEPI KALI RT', '#0284C7');
+      const pPerempatan = iso(ROAD_A + 0.5, ROAD_A + 0.5);
+      drawPillLabel(ctx, pPerempatan.x, pPerempatan.y + 4, 'PEREMPATAN RT 01', '#4F46E5');
 
-      const pSegera = iso(1.2, 2.4);
-      drawPillLabel(ctx, pSegera.x, pSegera.y - 46, '🔒 KAWASAN RW • M2', '#374151', '#F9FAFB', '#9CA3AF');
+      const pKali = iso(22.4, 14.2);
+      drawPillLabel(ctx, pKali.x, pKali.y, 'TEPI KALI & JOGGING', '#0284C7');
+
+      const pRw = iso(2.4, 1.8);
+      drawPillLabel(ctx, pRw.x, pRw.y - 52, 'KAWASAN RW 02', '#4B5563', '#F9FAFB', '#9CA3AF');
+
+      const pSekolah = iso(7.5, 1.2);
+      drawPillLabel(ctx, pSekolah.x, pSekolah.y - 34, 'SD & MASJID', '#166534');
 
       // 11. Label 4 Blok, Status Chip, & Pin Kasus Aktif (!)
       const nextHitZones: { blokId: string; sx: number; sy: number; r: number }[] = [];
@@ -832,8 +940,8 @@
     const dx = e.clientX - lastPointer.x;
     const dy = e.clientY - lastPointer.y;
     dragDistance += Math.abs(dx) + Math.abs(dy);
-    camX = Math.max(-360, Math.min(360, camX + dx));
-    camY = Math.max(-260, Math.min(260, camY + dy));
+    camX = Math.max(-520, Math.min(520, camX + dx));
+    camY = Math.max(-380, Math.min(380, camY + dy));
     lastPointer = { x: e.clientX, y: e.clientY };
   }
 
@@ -864,11 +972,29 @@
   function handleWheel(e: WheelEvent) {
     e.preventDefault();
     const delta = e.deltaY > 0 ? -0.08 : 0.08;
-    zoom = Math.max(0.65, Math.min(1.8, Number((zoom + delta).toFixed(2))));
+    zoom = Math.max(0.55, Math.min(1.85, Number((zoom + delta).toFixed(2))));
   }
 </script>
 
 <div class="relative h-full w-full select-none overflow-hidden">
+  <div
+    class="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,transparent_42%,rgba(15,23,42,0.28)_100%)]"
+    aria-hidden="true"
+  ></div>
+
+  <aside class="pointer-events-none absolute right-3 top-[4.75rem] z-20 hidden max-w-[148px] rounded-2xl border-2 border-[#D9CBB3]/80 bg-white/90 px-2.5 py-2 text-[10px] font-semibold text-[#5C534B] shadow-lg backdrop-blur-md sm:block">
+    <div class="font-extrabold uppercase tracking-wide text-[#C84B31]">Legenda Peta</div>
+    <ul class="mt-1 space-y-0.5 leading-snug">
+      <li><span class="text-[#2E6B47]">■</span> Blok warga (klik label)</li>
+      <li><span class="text-[#4F46E5]">■</span> Perempatan & jalan utama</li>
+      <li><span class="text-[#0284C7]">■</span> Tepi kali & trotoar</li>
+      <li><span class="text-[#B45309]">■</span> Pasar & aktivitas warga</li>
+    </ul>
+    <div class="mt-1.5 border-t border-[#E2D5BE] pt-1 text-[9px] text-[#6B5F55]">
+      Geser peta • pinch/zoom • tombol +/−
+    </div>
+  </aside>
+
   <canvas
     bind:this={canvasEl}
     onpointerdown={handlePointerDown}
@@ -879,10 +1005,10 @@
   ></canvas>
 
   <!-- Kontrol Zoom & Reset Kamera di pojok kiri bawah -->
-  <div class="fixed bottom-24 left-3 z-20 flex flex-col gap-1.5 sm:bottom-6">
+  <div class="map-control-dock fixed bottom-24 left-3 z-20 flex flex-col gap-1.5 sm:bottom-6">
     <button
       type="button"
-      onclick={() => (zoom = Math.min(1.8, Number((zoom + 0.15).toFixed(2))))}
+      onclick={() => (zoom = Math.min(1.85, Number((zoom + 0.15).toFixed(2))))}
       class="flex h-9 w-9 items-center justify-center rounded-2xl border-2 border-[#D9CBB3] bg-white/95 text-base font-extrabold text-[#2B2623] shadow-md hover:bg-[#FAF6EE] active:scale-95"
       aria-label="Perbesar Peta"
     >
@@ -890,7 +1016,7 @@
     </button>
     <button
       type="button"
-      onclick={() => (zoom = Math.max(0.65, Number((zoom - 0.15).toFixed(2))))}
+      onclick={() => (zoom = Math.max(0.55, Number((zoom - 0.15).toFixed(2))))}
       class="flex h-9 w-9 items-center justify-center rounded-2xl border-2 border-[#D9CBB3] bg-white/95 text-base font-extrabold text-[#2B2623] shadow-md hover:bg-[#FAF6EE] active:scale-95"
       aria-label="Perkecil Peta"
     >
@@ -900,8 +1026,8 @@
       type="button"
       onclick={() => {
         camX = 0;
-        camY = 25;
-        zoom = 1.0;
+        camY = 40;
+        zoom = 0.92;
       }}
       class="flex h-9 w-9 items-center justify-center rounded-2xl border-2 border-[#D9CBB3] bg-white/95 text-sm font-bold text-[#2B2623] shadow-md hover:bg-[#FAF6EE] active:scale-95"
       title="Reset Kamera"
