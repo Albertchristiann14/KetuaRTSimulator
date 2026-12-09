@@ -1,0 +1,74 @@
+import { z } from 'zod';
+import archetypesRaw from '../content/archetypes.json';
+import calendarRaw from '../content/calendar.json';
+import titlesRaw from '../content/titles.json';
+import { BlokWargaSchema, FaksiSchema, ProyekSchema } from './schemas';
+
+export const ArketipeItemSchema = z.object({
+  arketipe: z.string(),
+  peranSosial: z.string(),
+  faksiId: z.string(),
+  avatar: z.string(),
+  poolNama: z.array(z.string()).min(1),
+});
+
+export const ArchetypesContentSchema = z.object({
+  blokTemplate: z.array(BlokWargaSchema).min(3).max(4),
+  faksiTemplate: z.array(FaksiSchema).length(3),
+  arketipeTokoh: z.array(ArketipeItemSchema).length(10),
+  proyekDummy: z.array(ProyekSchema),
+});
+
+export const CalendarMonthSchema = z.object({
+  bulan: z.number().int().min(1).max(12),
+  namaBulan: z.string(),
+  musim: z.enum(['hujan', 'kemarau']),
+  eventMusiman: z.string(),
+  agendaRutin: z.string(),
+  tagMusim: z.array(z.string()),
+});
+
+export const TitleDefSchema = z.object({
+  id: z.string(),
+  nama: z.string(),
+  deskripsi: z.string(),
+  menangWajib: z.boolean(),
+});
+
+export type ArchetypesContent = z.infer<typeof ArchetypesContentSchema>;
+export type CalendarMonth = z.infer<typeof CalendarMonthSchema>;
+export type TitleDef = z.infer<typeof TitleDefSchema>;
+
+let cachedArchetypes: ArchetypesContent | null = null;
+let cachedCalendar: CalendarMonth[] | null = null;
+let cachedTitles: TitleDef[] | null = null;
+
+export function getArchetypesContent(): ArchetypesContent {
+  if (!cachedArchetypes) {
+    cachedArchetypes = ArchetypesContentSchema.parse(archetypesRaw);
+  }
+  return cachedArchetypes;
+}
+
+export function getCalendarContent(): CalendarMonth[] {
+  if (!cachedCalendar) {
+    cachedCalendar = z.array(CalendarMonthSchema).length(12).parse(calendarRaw);
+  }
+  return cachedCalendar;
+}
+
+export function getTitlesContent(): TitleDef[] {
+  if (!cachedTitles) {
+    cachedTitles = z.array(TitleDefSchema).min(6).parse(titlesRaw);
+  }
+  return cachedTitles;
+}
+
+export function getCalendarByMonth(bulan: number): CalendarMonth {
+  const cal = getCalendarContent();
+  const found = cal.find((c) => c.bulan === bulan);
+  if (!found) {
+    throw new Error(`Bulan kalender tidak ditemukan: ${bulan}`);
+  }
+  return found;
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "bulan": 1,
+    "namaBulan": "Januari",
+    "musim": "hujan",
+    "eventMusiman": "Tahun Baru & Musim Hujan Awal",
+    "agendaRutin": "Kerja Bakti Bersih Got",
+    "tagMusim": ["musim_hujan", "tahun_baru"]
+  },
+  {
+    "bulan": 2,
+    "namaBulan": "Februari",
+    "musim": "hujan",
+    "eventMusiman": "Puncak Musim Hujan",
+    "agendaRutin": "Posyandu & Fogging Ringan",
+    "tagMusim": ["musim_hujan"]
+  },
+  {
+    "bulan": 3,
+    "namaBulan": "Maret",
+    "musim": "hujan",
+    "eventMusiman": "Menjelang Ramadan",
+    "agendaRutin": "Pengajian & Silaturahmi Warga",
+    "tagMusim": ["musim_hujan", "ramadan"]
+  },
+  {
+    "bulan": 4,
+    "namaBulan": "April",
+    "musim": "kemarau",
+    "eventMusiman": "Lebaran & Mudik",
+    "agendaRutin": "Ronda Gabungan Rumah Kosong",
+    "tagMusim": ["lebaran", "rawan_maling"]
+  },
+  {
+    "bulan": 5,
+    "namaBulan": "Mei",
+    "musim": "kemarau",
+    "eventMusiman": "Transisi Kemarau",
+    "agendaRutin": "Kerja Bakti Taman & Jalan",
+    "tagMusim": ["kemarau"]
+  },
+  {
+    "bulan": 6,
+    "namaBulan": "Juni",
+    "musim": "kemarau",
+    "eventMusiman": "Libur Sekolah & Awal Tahun Ajaran",
+    "agendaRutin": "Posyandu Balita & Lansia",
+    "tagMusim": ["kemarau", "tahun_ajaran"]
+  },
+  {
+    "bulan": 7,
+    "namaBulan": "Juli",
+    "musim": "kemarau",
+    "eventMusiman": "Tahun Ajaran Baru",
+    "agendaRutin": "Rapat Persiapan 17-an",
+    "tagMusim": ["kemarau", "tahun_ajaran"]
+  },
+  {
+    "bulan": 8,
+    "namaBulan": "Agustus",
+    "musim": "kemarau",
+    "eventMusiman": "Peringatan 17 Agustus",
+    "agendaRutin": "Lomba 17-an & Malam Tirakatan",
+    "tagMusim": ["kemarau", "agustusan"]
+  },
+  {
+    "bulan": 9,
+    "namaBulan": "September",
+    "musim": "kemarau",
+    "eventMusiman": "Puncak Kemarau",
+    "agendaRutin": "Ronda Keliling & Cek Hidran",
+    "tagMusim": ["kemarau"]
+  },
+  {
+    "bulan": 10,
+    "namaBulan": "Oktober",
+    "musim": "hujan",
+    "eventMusiman": "Awal Musim Hujan",
+    "agendaRutin": "Kerja Bakti Saluran Air",
+    "tagMusim": ["musim_hujan"]
+  },
+  {
+    "bulan": 11,
+    "namaBulan": "November",
+    "musim": "hujan",
+    "eventMusiman": "Menjelang Akhir Tahun",
+    "agendaRutin": "Musyawarah Evaluasi RT",
+    "tagMusim": ["musim_hujan"]
+  },
+  {
+    "bulan": 12,
+    "namaBulan": "Desember",
+    "musim": "hujan",
+    "eventMusiman": "Natal, Tahun Baru & Pemilihan Ulang",
+    "agendaRutin": "Pemilihan Ulang Ketua RT",
+    "tagMusim": ["musim_hujan", "natal_tahun_baru", "pemilihan"]
+  }
+]

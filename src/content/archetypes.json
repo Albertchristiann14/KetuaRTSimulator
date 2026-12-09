@@ -1,0 +1,182 @@
+{
+  "blokTemplate": [
+    {
+      "id": "blok_depan",
+      "namaBlok": "Blok Depan",
+      "jumlahKK": 18,
+      "rataEkonomi": 68,
+      "kepatuhanIuran": 72,
+      "tingkatKeamanan": 60,
+      "tingkatKebersihan": 62,
+      "kepuasan": 54
+    },
+    {
+      "id": "gang_dalam",
+      "namaBlok": "Gang Dalam",
+      "jumlahKK": 26,
+      "rataEkonomi": 46,
+      "kepatuhanIuran": 58,
+      "tingkatKeamanan": 50,
+      "tingkatKebersihan": 48,
+      "kepuasan": 50
+    },
+    {
+      "id": "area_kos",
+      "namaBlok": "Area Kos",
+      "jumlahKK": 22,
+      "rataEkonomi": 58,
+      "kepatuhanIuran": 45,
+      "tingkatKeamanan": 48,
+      "tingkatKebersihan": 52,
+      "kepuasan": 49
+    },
+    {
+      "id": "ujung_taman",
+      "namaBlok": "Ujung Taman",
+      "jumlahKK": 14,
+      "rataEkonomi": 62,
+      "kepatuhanIuran": 66,
+      "tingkatKeamanan": 56,
+      "tingkatKebersihan": 58,
+      "kepuasan": 53
+    }
+  ],
+  "faksiTemplate": [
+    {
+      "id": "faksi_sesepuh",
+      "nama": "Sesepuh & Tradisionalis",
+      "dukungan": 52,
+      "agendaUtama": "Menjaga kerukunan, adat, pengajian, dan ketertiban lingkungan."
+    },
+    {
+      "id": "faksi_muda",
+      "nama": "Anak Muda & Pekerja",
+      "dukungan": 50,
+      "agendaUtama": "Transparansi kas, fasilitas olahraga/wifi, dan birokrasi tidak berbelit."
+    },
+    {
+      "id": "faksi_kos",
+      "nama": "Pendatang & Penghuni Kos",
+      "dukungan": 48,
+      "agendaUtama": "Keamanan parkir, aturan jam bertamu yang adil, dan tidak dipersulit surat."
+    }
+  ],
+  "arketipeTokoh": [
+    {
+      "arketipe": "Si Gosip",
+      "peranSosial": "Admin bayangan Grup WA & pemantau pagar",
+      "faksiId": "faksi_sesepuh",
+      "avatar": "🗣️",
+      "poolNama": ["Bu Tejo", "Bu Marni", "Mbak Yanti", "Bu Risma"]
+    },
+    {
+      "arketipe": "Sesepuh",
+      "peranSosial": "Tokoh senior & penasihat mushola",
+      "faksiId": "faksi_sesepuh",
+      "avatar": "👳",
+      "poolNama": ["Pak Haji Darmo", "Pak Kyai Soleh", "Pak Sepuh Wito", "Eyang Harjo"]
+    },
+    {
+      "arketipe": "Ketua Karang Taruna",
+      "peranSosial": "Penggerak pemuda & panitia 17-an",
+      "faksiId": "faksi_muda",
+      "avatar": "🧢",
+      "poolNama": ["Mas Dimas", "Kang Bima", "Bang Raka", "Mas Bagas"]
+    },
+    {
+      "arketipe": "Juragan Kos",
+      "peranSosial": "Pemilik 18 pintu kos di Area Kos",
+      "faksiId": "faksi_kos",
+      "avatar": "🔑",
+      "poolNama": ["Koh Hendra", "Pak Juragan Tono", "Bu Kos Ratna", "Bang Anton"]
+    },
+    {
+      "arketipe": "Warga Sultan",
+      "peranSosial": "Donatur potensial pemilik dua mobil",
+      "faksiId": "faksi_sesepuh",
+      "avatar": "🕶️",
+      "poolNama": ["Pak Bos Gunawan", "Bu Sinta", "Pak Haryo", "Bu Melani"]
+    },
+    {
+      "arketipe": "Ibu PKK",
+      "peranSosial": "Koordinator Posyandu & arisan blok",
+      "faksiId": "faksi_sesepuh",
+      "avatar": "🧺",
+      "poolNama": ["Bu Sari", "Bu Dewi", "Teh Nia", "Bu Endang"]
+    },
+    {
+      "arketipe": "Kontraktor",
+      "peranSosial": "Pemborong lokal & penghubung developer",
+      "faksiId": "faksi_muda",
+      "avatar": "👷",
+      "poolNama": ["Bang Jali", "Pak Mandor Joko", "Bos Rudi", "Kang Asep"]
+    },
+    {
+      "arketipe": "Warga Kritis",
+      "peranSosial": "Pemeriksa laporan kas & komentar kritis",
+      "faksiId": "faksi_muda",
+      "avatar": "🧐",
+      "poolNama": ["Mas Fajar", "Mbak Nadia", "Pak Arif", "Mas Gilang"]
+    },
+    {
+      "arketipe": "Penghuni Kos",
+      "peranSosial": "Perwakilan pekerja shift & anak kos",
+      "faksiId": "faksi_kos",
+      "avatar": "🎒",
+      "poolNama": ["Dika", "Rani", "Tio", "Salsa"]
+    },
+    {
+      "arketipe": "Petugas Keamanan",
+      "peranSosial": "Komandan hansip & ronda malam",
+      "faksiId": "faksi_sesepuh",
+      "avatar": "🔦",
+      "poolNama": ["Pak Hansip Ujang", "Bang Mamat", "Pak Satpam Sugeng", "Kang Dadang"]
+    }
+  ],
+  "proyekDummy": [
+    {
+      "id": "proyek_pos_ronda",
+      "kategori": "keamanan",
+      "nama": "Renovasi Pos Ronda & Kentongan",
+      "biayaKas": 1500000,
+      "durasiMinggu": 3,
+      "syarat": "Tersedia penuh di Update M2",
+      "status": "segera_hadir_m2",
+      "efekPasif": "Menekan risiko maling malam",
+      "progres": 0
+    },
+    {
+      "id": "proyek_normalisasi_got",
+      "kategori": "lingkungan",
+      "nama": "Normalisasi Got Gang Dalam",
+      "biayaKas": 2000000,
+      "durasiMinggu": 4,
+      "syarat": "Tersedia penuh di Update M2",
+      "status": "segera_hadir_m2",
+      "efekPasif": "Mengurangi risiko banjir & DBD musim hujan",
+      "progres": 0
+    },
+    {
+      "id": "proyek_lampu_jalan",
+      "kategori": "lingkungan",
+      "nama": "Lampu Penerangan Gang",
+      "biayaKas": 1200000,
+      "durasiMinggu": 2,
+      "syarat": "Tersedia penuh di Update M2",
+      "status": "segera_hadir_m2",
+      "efekPasif": "Meningkatkan rasa aman malam hari",
+      "progres": 0
+    },
+    {
+      "id": "proyek_gapura_rt",
+      "kategori": "sosial",
+      "nama": "Cat Ulang Gapura Merah Putih",
+      "biayaKas": 900000,
+      "durasiMinggu": 2,
+      "syarat": "Tersedia penuh di Update M2",
+      "status": "segera_hadir_m2",
+      "efekPasif": "Meningkatkan kebanggaan warga & Reputasi RW",
+      "progres": 0
+    }
+  ]
+}

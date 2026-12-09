@@ -1,0 +1,50 @@
+[
+  {
+    "id": "rt_paling_dicintai",
+    "nama": "RT Paling Dicintai",
+    "deskripsi": "Kepercayaan warga melambung tinggi (80+) dan kamu menang telak tanpa skandal utang politik.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_tangan_besi",
+    "nama": "RT Tangan Besi",
+    "deskripsi": "Menang dengan gaya tegas atau otoriter. Lingkungan aman dan rapi, meski beberapa tokoh kunci masih menyimpan dongkol.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_sultan",
+    "nama": "RT Sultan",
+    "deskripsi": "Kas RT akhir periode melimpah dari donatur dan sponsor, tetapi menumpuk banyak utang budi yang harus dibayar.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_titipan_developer",
+    "nama": "RT Titipan Developer",
+    "deskripsi": "Menang dengan banyak kompromi pihak luar. Infrastruktur jalan terus, namun warga lama dan faksi mulai retak.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_anti_mainstream",
+    "nama": "RT Anti-Mainstream",
+    "deskripsi": "Menang dengan gaya idealis dan kas pas-pasan tanpa sekali pun menerima uang pelicin.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_dikudeta_wa",
+    "nama": "RT Dikudeta Grup WA",
+    "deskripsi": "Kalah telak akibat hoaks, gosip, dan sentimen negatif di Grup WA meledak menjelang akhir periode.",
+    "menangWajib": false
+  },
+  {
+    "id": "rt_bertahan",
+    "nama": "Ketua RT Bertahan",
+    "deskripsi": "Berhasil melewati 48 minggu penuh drama tetangga dan kembali dipercaya warga untuk periode berikutnya.",
+    "menangWajib": true
+  },
+  {
+    "id": "rt_lengser",
+    "nama": "Ketua RT Terdepak",
+    "deskripsi": "Suara warga belum cukup untuk mempertahankan kursi RT. Waktunya evaluasi dan minum kopi dulu.",
+    "menangWajib": false
+  }
+]
