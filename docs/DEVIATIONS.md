@@ -10,3 +10,5 @@ Tidak ada penyimpangan terhadap stack yang diminta (TypeScript strict, Vite, Sve
 4. **Kalibrasi Ekonomi & Pemilihan (PRD 10.2):**
    - Biaya rutin bulanan diset ke `Rp1.950.000` (Hansip `Rp950.000`, Sampah `Rp650.000`, Perawatan `Rp350.000`) dengan iuran per KK `Rp32.000 + rataEkonomi * 250` agar kas tidak membengkak berlebihan saat bermain acak dan tetap defisit jika warga diabaikan.
    - Penalti pemilihan (`PenaltiSkandal/Lawan`) dikalibrasi (`5` poin per utang politik aktif/dipenuhi, `2` poin jika ditolak, `2.5` per hoaks dibiarkan, ditambah tekanan lawan politik) untuk mencapai target win-rate simulasi 1000 seed.
+5. **Peta 2D Isometrik Dipercepat dari Update 1.2:**
+   - Sesuai permintaan eksplisit pemilik produk, tampilan utama menggunakan Canvas 2D isometrik penuh layar (pan/zoom, 4 blok wilayah, pin kasus aktif, dan panel HUD/tab mengambang) mengikuti arah visual PRD Bagian 8.1.
