@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import archetypesRaw from '../content/archetypes.json';
 import calendarRaw from '../content/calendar.json';
+import casesRaw from '../content/cases.json';
 import titlesRaw from '../content/titles.json';
-import { BlokWargaSchema, FaksiSchema, ProyekSchema } from './schemas';
+import { BlokWargaSchema, FaksiSchema, Kasus, KasusSchema, ProyekSchema } from './schemas';
 
 export const ArketipeItemSchema = z.object({
   arketipe: z.string(),
@@ -42,6 +43,14 @@ export type TitleDef = z.infer<typeof TitleDefSchema>;
 let cachedArchetypes: ArchetypesContent | null = null;
 let cachedCalendar: CalendarMonth[] | null = null;
 let cachedTitles: TitleDef[] | null = null;
+let cachedCases: Kasus[] | null = null;
+
+export function getCasesContent(): Kasus[] {
+  if (!cachedCases) {
+    cachedCases = z.array(KasusSchema).min(30).parse(casesRaw);
+  }
+  return cachedCases;
+}
 
 export function getArchetypesContent(): ArchetypesContent {
   if (!cachedArchetypes) {

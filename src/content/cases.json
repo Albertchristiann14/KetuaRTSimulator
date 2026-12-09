@@ -1,0 +1,1445 @@
+[
+  {
+    "id": "ling_sampah_liar",
+    "judul": "Tumpukan Sampah di Ujung Gang",
+    "deskripsi": "Bu Sari melapor ada tumpukan karung sampah liar di tikungan Gang Dalam yang mulai bau dan mengundang lalat.",
+    "kategori": "lingkungan",
+    "tags": ["sampah", "gang_dalam", "kebersihan"],
+    "syaratKondisi": { "mingguPertamaSaja": true },
+    "tokohTerlibat": ["Ibu PKK", "Si Gosip"],
+    "keparahan": 1,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "angkut_kas",
+        "label": "Panggil Gerobak Sampah & Bersihkan",
+        "deskripsi": "Bayar petugas angkut ekstra hari ini juga.",
+        "biayaEnergi": 1,
+        "biayaKas": 150000,
+        "dasarPeluangSukses": 0.95,
+        "dampakSukses": { "kas": -150000, "kepercayaan": 4, "kebersihanBlok": 6, "kepuasanBlok": 4, "loyalitasTokoh": 5, "faksiDelta": { "faksi_sesepuh": 2 }, "tagMemori": "bersih_sampah_cepat", "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "kerja_bakti_dadakan",
+        "label": "Ajak Warga Kerja Bakti Sore Ini",
+        "deskripsi": "Hemat kas, tapi butuh energi ekstra untuk menggerakkan warga.",
+        "biayaEnergi": 2,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.8,
+        "dampakSukses": { "kepercayaan": 5, "kebersihanBlok": 5, "kepuasanBlok": 3, "loyalitasTokoh": 4, "faksiDelta": { "faksi_muda": 3 }, "tagMemori": "kerja_bakti_gang", "gaya": "idealis", "gayaPoin": 2 },
+        "dampakGagal": { "kepercayaan": -2, "kepuasanBlok": -2, "loyalitasTokoh": -2, "gaya": "idealis", "gayaPoin": 1 }
+      },
+      {
+        "id": "pasang_spanduk",
+        "label": "Pasang Papan Larangan Saja",
+        "deskripsi": "Cetak spanduk kecil bertuliskan 'Dilarang Buang Sampah, Ada CCTV (Padahal Belum)'.",
+        "biayaEnergi": 1,
+        "biayaKas": 50000,
+        "dasarPeluangSukses": 0.65,
+        "dampakSukses": { "kas": -50000, "kepercayaan": 1, "kebersihanBlok": 2, "gaya": "oportunis", "gayaPoin": 2 },
+        "dampakGagal": { "kas": -50000, "kepercayaan": -3, "kebersihanBlok": -4, "gaya": "oportunis", "gayaPoin": 1 }
+      },
+      {
+        "id": "tunda_sampah",
+        "label": "Catat Dulu, Urus Minggu Depan",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "adalahTunda": true,
+        "dampakSukses": { "kepercayaan": -2, "kepuasanBlok": -3, "kebersihanBlok": -4, "loyalitasTokoh": -3, "tagMemori": "abai_sampah" }
+      }
+    ],
+    "eskalasiJikaDiabaikan": {
+      "idKasusLanjutan": "kes_wabah_dbd",
+      "tundaMinggu": 3,
+      "deskripsiSingkat": "Sampah menumpuk memicu genangan dan jentik nyamuk DBD di Gang Dalam!"
+    }
+  },
+  {
+    "id": "kes_wabah_dbd",
+    "judul": "Kasus DBD di Gang Dalam (Eskalasi)",
+    "deskripsi": "Dua warga Gang Dalam positif demam berdarah akibat tumpukan sampah dan got mampet yang dibiarkan. Warga panik menuntut fogging darurat.",
+    "kategori": "kesehatan",
+    "tags": ["dbd", "fogging", "eskalasi", "darurat"],
+    "syaratKondisi": { "hanyaEskalasi": true },
+    "tokohTerlibat": ["Ibu PKK", "Warga Kritis"],
+    "keparahan": 4,
+    "biayaEnergi": 2,
+    "opsi": [
+      {
+        "id": "fogging_darurat",
+        "label": "Fogging Darurat & Kerja Bakti Besar",
+        "biayaEnergi": 2,
+        "biayaKas": 450000,
+        "dasarPeluangSukses": 0.95,
+        "dampakSukses": { "kas": -450000, "kepercayaan": 2, "kebersihanBlok": 8, "kepuasanBlok": 4, "reputasiRW": 1, "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "minta_puskesmas",
+        "label": "Lobi Puskesmas & RW untuk Bantuan Fogging",
+        "biayaEnergi": 2,
+        "biayaKas": 150000,
+        "dasarPeluangSukses": 0.72,
+        "dampakSukses": { "kas": -150000, "kepercayaan": 1, "reputasiRW": -2, "kebersihanBlok": 6, "gaya": "oportunis", "gayaPoin": 2 },
+        "dampakGagal": { "kas": -150000, "kepercayaan": -6, "reputasiRW": -5, "kepuasanBlok": -6, "gaya": "oportunis", "gayaPoin": 1 }
+      },
+      {
+        "id": "abai_dbd",
+        "label": "Bagikan Brosur 3M Saja",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.4,
+        "adalahTunda": true,
+        "dampakSukses": { "kepercayaan": -4, "kepuasanBlok": -5 },
+        "dampakGagal": { "kepercayaan": -7, "kepuasanBlok": -8, "reputasiRW": -4 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": {
+      "idKasusLanjutan": "adm_teguran_kelurahan",
+      "tundaMinggu": 2,
+      "deskripsiSingkat": "Kelurahan turun tangan memberi teguran resmi akibat penanganan DBD yang lambat!"
+    }
+  },
+  {
+    "id": "adm_teguran_kelurahan",
+    "judul": "Surat Teguran Resmi Kelurahan (Eskalasi)",
+    "deskripsi": "Kelurahan melayangkan surat teguran soal kebersihan lingkungan dan laporan kesehatan warga. Lawan politik langsung memanaskan isu ini.",
+    "kategori": "administrasi",
+    "tags": ["kelurahan", "teguran", "eskalasi"],
+    "syaratKondisi": { "hanyaEskalasi": true },
+    "tokohTerlibat": ["Warga Kritis", "Sesepuh"],
+    "keparahan": 5,
+    "biayaEnergi": 2,
+    "opsi": [
+      {
+        "id": "hadap_lurah_jujur",
+        "label": "Menghadap RW & Kelurahan dengan Rencana Perbaikan",
+        "biayaEnergi": 2,
+        "biayaKas": 200000,
+        "dasarPeluangSukses": 0.85,
+        "dampakSukses": { "kas": -200000, "reputasiRW": -2, "kepercayaan": -1, "gaya": "bijak", "gayaPoin": 3 },
+        "dampakGagal": { "kas": -200000, "reputasiRW": -8, "kepercayaan": -5, "gaya": "bijak", "gayaPoin": 1 }
+      },
+      {
+        "id": "klarifikasi_rapat",
+        "label": "Gelar Rapat Darurat Warga & Evaluasi Terbuka",
+        "biayaEnergi": 2,
+        "biayaKas": 100000,
+        "dasarPeluangSukses": 0.78,
+        "dampakSukses": { "kas": -100000, "kepercayaan": 2, "reputasiRW": -4, "faksiDelta": { "faksi_muda": 3 }, "gaya": "idealis", "gayaPoin": 2 },
+        "dampakGagal": { "kas": -100000, "kepercayaan": -6, "reputasiRW": -7, "gaya": "idealis", "gayaPoin": 1 }
+      },
+      {
+        "id": "kirim_surat_alasan",
+        "label": "Balas Surat dengan Alasan Klasik Anggaran Minim",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.5,
+        "dampakSukses": { "reputasiRW": -5, "kepercayaan": -3, "gaya": "oportunis", "gayaPoin": 2 },
+        "dampakGagal": { "reputasiRW": -12, "kepercayaan": -7, "gaya": "oportunis", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "kam_lampu_gang_mati",
+    "judul": "Tiga Lampu Gang Padam Total",
+    "deskripsi": "Lampu penerangan di lorong Area Kos dan Gang Dalam mati berhari-hari. Warga yang pulang lembur mulai was-was.",
+    "kategori": "keamanan",
+    "tags": ["lampu", "gelap", "ronda"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Penghuni Kos", "Petugas Keamanan"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "ganti_lampu_kas",
+        "label": "Beli Bohlam LED Baru Pakai Kas RT",
+        "biayaEnergi": 1,
+        "biayaKas": 180000,
+        "dasarPeluangSukses": 0.95,
+        "dampakSukses": { "kas": -180000, "keamananBlok": 6, "kepuasanBlok": 4, "kepercayaan": 3, "faksiDelta": { "faksi_kos": 4 }, "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "patungan_juragan_kos",
+        "label": "Minta Juragan Kos Patungan Pasang Lampu",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.72,
+        "dampakSukses": { "keamananBlok": 5, "loyalitasTokoh": -2, "faksiDelta": { "faksi_kos": 3 }, "gaya": "tegas", "gayaPoin": 2 },
+        "dampakGagal": { "keamananBlok": -3, "loyalitasTokoh": -4, "kepercayaan": -2, "gaya": "tegas", "gayaPoin": 1 }
+      },
+      {
+        "id": "tunda_lampu",
+        "label": "Tunggu Laporan PLN/Teknisi RW",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "adalahTunda": true,
+        "dampakSukses": { "keamananBlok": -4, "kepuasanBlok": -3, "kepercayaan": -2 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": {
+      "idKasusLanjutan": "kam_pencurian_motor",
+      "tundaMinggu": 3,
+      "deskripsiSingkat": "Gang yang gelap gulita dimanfaatkan maling motor di Area Kos!"
+    }
+  },
+  {
+    "id": "kam_pencurian_motor",
+    "judul": "Motor Penghuni Kos Raib Dini Hari (Eskalasi)",
+    "deskripsi": "Satu unit motor di Area Kos hilang saat dini hari di titik gang yang lampunya mati. Penghuni kos menuntut pertanggungjawaban keamanan.",
+    "kategori": "keamanan",
+    "tags": ["maling", "motor", "eskalasi"],
+    "syaratKondisi": { "hanyaEskalasi": true },
+    "tokohTerlibat": ["Penghuni Kos", "Petugas Keamanan"],
+    "keparahan": 4,
+    "biayaEnergi": 2,
+    "opsi": [
+      {
+        "id": "ronda_intensif_portal",
+        "label": "Wajibkan Ronda Gabungan & Perbaikan Portal",
+        "biayaEnergi": 2,
+        "biayaKas": 350000,
+        "dasarPeluangSukses": 0.9,
+        "dampakSukses": { "kas": -350000, "keamananBlok": 8, "kepercayaan": 2, "faksiDelta": { "faksi_kos": 3, "faksi_muda": 2 }, "gaya": "tegas", "gayaPoin": 3 },
+        "dampakGagal": { "kas": -350000, "kepercayaan": -4, "keamananBlok": 2, "gaya": "tegas", "gayaPoin": 1 }
+      },
+      {
+        "id": "santunan_lapor_polisi",
+        "label": "Dampingi Lapor & Beri Dana Solidaritas",
+        "biayaEnergi": 2,
+        "biayaKas": 400000,
+        "dasarPeluangSukses": 0.88,
+        "dampakSukses": { "kas": -400000, "kepercayaan": 4, "kepuasanBlok": 4, "faksiDelta": { "faksi_kos": 5 }, "gaya": "populis", "gayaPoin": 3 }
+      },
+      {
+        "id": "salahkan_kurang_gembok",
+        "label": "Imbau Warga Pakai Gembok Ganda Saja",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.45,
+        "dampakSukses": { "kepercayaan": -3, "faksiDelta": { "faksi_kos": -4 }, "gaya": "oportunis", "gayaPoin": 1 },
+        "dampakGagal": { "kepercayaan": -8, "kepuasanBlok": -7, "faksiDelta": { "faksi_kos": -8 }, "reputasiRW": -4, "gaya": "oportunis", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "sos_parkir_kos_liar",
+    "judul": "Motor Anak Kos Menutup Akses Garasi",
+    "deskripsi": "Penghuni rumah lama di Blok Depan kesal karena motor tamu kos parkir berjejer sampai depan pagar mereka.",
+    "kategori": "sosial",
+    "tags": ["parkir", "kos", "tetangga"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Juragan Kos", "Warga Sultan"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "mediasi_garis_parkir",
+        "label": "Mediasi & Buat Marka Batas Parkir Adil",
+        "biayaEnergi": 2,
+        "biayaKas": 80000,
+        "dasarPeluangSukses": 0.88,
+        "dampakSukses": { "kas": -80000, "kepercayaan": 4, "kepuasanBlok": 4, "faksiDelta": { "faksi_kos": 2, "faksi_sesepuh": 2 }, "gaya": "bijak", "gayaPoin": 2 },
+        "dampakGagal": { "kas": -80000, "kepercayaan": -2, "kepuasanBlok": -2, "gaya": "bijak", "gayaPoin": 1 }
+      },
+      {
+        "id": "teguran_keras_kos",
+        "label": "Tegur Juragan Kos Wajib Sediakan Parkir Dalam",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.78,
+        "dampakSukses": { "kepercayaan": 2, "loyalitasTokoh": -4, "faksiDelta": { "faksi_sesepuh": 4, "faksi_kos": -3 }, "gaya": "tegas", "gayaPoin": 2 },
+        "dampakGagal": { "kepercayaan": -3, "loyalitasTokoh": -6, "faksiDelta": { "faksi_kos": -5 }, "gaya": "tegas", "gayaPoin": 1 }
+      },
+      {
+        "id": "suap_juragan_kos",
+        "label": "Terima 'Uang Kebersihan' Juragan Kos Agar Tutup Mata",
+        "deskripsi": "Juragan Kos menawarkan dana tunai Rp750.000 ke Kas RT agar parkir tetap dibiarkan.",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "adalahSuap": true,
+        "labelSuap": {
+          "pemberi": "Juragan Kos",
+          "nominalKas": 750000,
+          "tundaMinggu": 5,
+          "tuntutan": "Izin perluasan kamar kos tanpa rapat warga"
+        },
+        "dampakSukses": { "kas": 750000, "kepercayaan": -3, "kepuasanBlok": -4, "loyalitasTokoh": 6, "faksiDelta": { "faksi_kos": 3, "faksi_sesepuh": -4 }, "tagMemori": "terima_suap_kos", "gaya": "oportunis", "gayaPoin": 3 }
+      },
+      {
+        "id": "tunda_parkir",
+        "label": "Biarkan Selesaikan Sendiri Dulu",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "adalahTunda": true,
+        "dampakSukses": { "kepercayaan": -2, "kepuasanBlok": -3 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": {
+      "idKasusLanjutan": "sos_bentrok_parkir_blok",
+      "tundaMinggu": 3,
+      "deskripsiSingkat": "Cekcok parkir antara warga lama dan penghuni kos memanas hingga nyaris adu fisik!"
+    }
+  },
+  {
+    "id": "sos_bentrok_parkir_blok",
+    "judul": "Cekcok Parkir Memanas di Jalan Utama (Eskalasi)",
+    "deskripsi": "Perseteruan parkir berujung teriakan di depan umum dan video pendeknya menyebar ke grup sebelah.",
+    "kategori": "sosial",
+    "tags": ["konflik", "parkir", "eskalasi"],
+    "syaratKondisi": { "hanyaEskalasi": true },
+    "tokohTerlibat": ["Juragan Kos", "Sesepuh"],
+    "keparahan": 4,
+    "biayaEnergi": 2,
+    "opsi": [
+      {
+        "id": "musyawarah_balai",
+        "label": "Panggil Kedua Pihak & Tokoh Sesepuh untuk Damai",
+        "biayaEnergi": 2,
+        "biayaKas": 150000,
+        "dasarPeluangSukses": 0.85,
+        "dampakSukses": { "kas": -150000, "kepercayaan": 3, "kepuasanBlok": 4, "reputasiRW": 1, "gaya": "bijak", "gayaPoin": 3 },
+        "dampakGagal": { "kas": -150000, "kepercayaan": -5, "reputasiRW": -4, "gaya": "bijak", "gayaPoin": 1 }
+      },
+      {
+        "id": "pasang_portal_aturan",
+        "label": "Terapkan Aturan Jam Parkir Ketat",
+        "biayaEnergi": 2,
+        "biayaKas": 200000,
+        "dasarPeluangSukses": 0.8,
+        "dampakSukses": { "kas": -200000, "keamananBlok": 4, "faksiDelta": { "faksi_sesepuh": 3, "faksi_kos": -4 }, "gaya": "tegas", "gayaPoin": 3 },
+        "dampakGagal": { "kas": -200000, "kepercayaan": -4, "faksiDelta": { "faksi_kos": -6 }, "gaya": "tegas", "gayaPoin": 1 }
+      },
+      {
+        "id": "lempar_ke_rw",
+        "label": "Serahkan Penyelesaian ke Pengurus RW",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.5,
+        "dampakSukses": { "reputasiRW": -4, "kepercayaan": -3, "gaya": "oportunis", "gayaPoin": 1 },
+        "dampakGagal": { "reputasiRW": -8, "kepercayaan": -6, "kepuasanBlok": -6, "gaya": "oportunis", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "sos_karaoke_larut",
+    "judul": "Karaoke Hajatan Lewat Tengah Malam",
+    "deskripsi": "Suara speaker hajatan di Gang Dalam masih kencang pukul 23.45 WIB. Pekerja shift dan orang tua bayi mulai protes.",
+    "kategori": "sosial",
+    "tags": ["bising", "hajatan", "malam"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Ketua Karang Taruna", "Penghuni Kos"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "datangi_halus",
+        "label": "Datangi Tuan Rumah & Minta Volume Diturunkan",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.88,
+        "dampakSukses": { "kepercayaan": 4, "kepuasanBlok": 4, "faksiDelta": { "faksi_kos": 3, "faksi_muda": 2 }, "gaya": "bijak", "gayaPoin": 2 },
+        "dampakGagal": { "kepercayaan": -2, "loyalitasTokoh": -3, "gaya": "bijak", "gayaPoin": 1 }
+      },
+      {
+        "id": "putus_tegas_hansip",
+        "label": "Kirim Hansip Minta Acara Berhenti Sekarang",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.9,
+        "dampakSukses": { "kepercayaan": 2, "keamananBlok": 3, "loyalitasTokoh": -5, "faksiDelta": { "faksi_sesepuh": -2, "faksi_kos": 4 }, "gaya": "tegas", "gayaPoin": 2 }
+      },
+      {
+        "id": "maklum_sekali",
+        "label": "Minta Warga Maklum Karena Sekali Setahun",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.7,
+        "dampakSukses": { "loyalitasTokoh": 3, "faksiDelta": { "faksi_sesepuh": 3, "faksi_kos": -4 }, "gaya": "populis", "gayaPoin": 2 },
+        "dampakGagal": { "kepercayaan": -4, "kepuasanBlok": -4, "faksiDelta": { "faksi_kos": -6 }, "gaya": "populis", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "sos_kucing_tetangga",
+    "judul": "Drama Kucing Peliharaan & Pot Pecah",
+    "deskripsi": "Dua ibu-ibu bertengkar di teras gara-gara kucing peliharaan menjatuhkan pot anggrek kesayangan.",
+    "kategori": "sosial",
+    "tags": ["tetangga", "hewan", "ringan"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Si Gosip", "Ibu PKK"],
+    "keparahan": 1,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "ngopi_damai",
+        "label": "Damaikan dengan Kopi & Ganti Pot dari Kas Kecil",
+        "biayaEnergi": 1,
+        "biayaKas": 50000,
+        "dasarPeluangSukses": 0.95,
+        "dampakSukses": { "kas": -50000, "kepercayaan": 4, "kepuasanBlok": 3, "loyalitasTokoh": 4, "gaya": "populis", "gayaPoin": 2 }
+      },
+      {
+        "id": "edaran_hewan",
+        "label": "Buat Imbauan Pemilik Hewan Bertanggung Jawab",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.82,
+        "dampakSukses": { "kepercayaan": 2, "kepuasanBlok": 2, "gaya": "idealis", "gayaPoin": 2 },
+        "dampakGagal": { "kepercayaan": -2, "loyalitasTokoh": -2, "gaya": "idealis", "gayaPoin": 1 }
+      },
+      {
+        "id": "tunda_kucing",
+        "label": "Biarkan Dingin Sendiri",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "adalahTunda": true,
+        "dampakSukses": { "kepercayaan": -1, "kepuasanBlok": -2 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "sos_bantuan_paket_nyasar",
+    "judul": "Paket COD Nyasar Bikin Geger Satu Gang",
+    "deskripsi": "Kurir salah taruh paket COD dan pemilik rumah menolak bayar, sementara kurir takut dimarahi kantor.",
+    "kategori": "sosial",
+    "tags": ["kurir", "paket", "ringan"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Warga Kritis", "Si Gosip"],
+    "keparahan": 1,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "bantu_telusuri",
+        "label": "Bantu Cek Nomor Rumah & Dampingi Retur",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.92,
+        "dampakSukses": { "kepercayaan": 4, "kepuasanBlok": 3, "faksiDelta": { "faksi_muda": 3 }, "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "talangi_dulu",
+        "label": "Talangi Sebentar dari Kas RT Biar Cepat Beres",
+        "biayaEnergi": 1,
+        "biayaKas": 75000,
+        "dasarPeluangSukses": 0.9,
+        "dampakSukses": { "kas": -75000, "kepercayaan": 3, "loyalitasTokoh": 3, "gaya": "populis", "gayaPoin": 2 }
+      },
+      {
+        "id": "suruh_hubungi_cs",
+        "label": "Sarankan Hubungi Layanan Pelanggan Aplikasi",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.75,
+        "dampakSukses": { "kepercayaan": 0, "gaya": "tegas", "gayaPoin": 1 },
+        "dampakGagal": { "kepercayaan": -2, "kepuasanBlok": -2, "gaya": "tegas", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "kam_tamu_tak_lapor",
+    "judul": "Tamu Menginap 5 Hari Belum Lapor RT",
+    "deskripsi": "Warga curiga ada tamu di Area Kos yang menginap hampir seminggu tanpa lapor 1x24 jam.",
+    "kategori": "keamanan",
+    "tags": ["tamu", "kos", "lapor"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Petugas Keamanan", "Juragan Kos"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "cek_sopan_bareng",
+        "label": "Kunjungi Sopan Bersama Hansip & Juragan Kos",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.92,
+        "dampakSukses": { "keamananBlok": 5, "kepercayaan": 4, "faksiDelta": { "faksi_sesepuh": 3, "faksi_kos": 1 }, "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "denda_administrasi",
+        "label": "Terapkan Denda Keterlambatan Lapor Tamu",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.8,
+        "dampakSukses": { "kas": 100000, "keamananBlok": 4, "faksiDelta": { "faksi_kos": -4, "faksi_sesepuh": 3 }, "gaya": "tegas", "gayaPoin": 2 },
+        "dampakGagal": { "kepercayaan": -3, "faksiDelta": { "faksi_kos": -6 }, "gaya": "tegas", "gayaPoin": 1 }
+      },
+      {
+        "id": "ingatkan_grup_wa",
+        "label": "Ingatkan Aturan Tamu Lewat Grup WA Saja",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.65,
+        "dampakSukses": { "keamananBlok": 1, "gaya": "populis", "gayaPoin": 1 },
+        "dampakGagal": { "keamananBlok": -3, "kepercayaan": -2, "gaya": "populis", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "kam_portal_rusak",
+    "judul": "Engsel Portal Gerbang RT Patah",
+    "deskripsi": "Portal besi di pintu masuk Blok Depan patah tertabrak mobil boks yang mundur terburu-buru.",
+    "kategori": "keamanan",
+    "tags": ["portal", "gerbang", "infrastruktur"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Petugas Keamanan", "Kontraktor"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "las_cepat_kas",
+        "label": "Panggil Tukang Las Hari Ini Pakai Kas RT",
+        "biayaEnergi": 1,
+        "biayaKas": 220000,
+        "dasarPeluangSukses": 0.95,
+        "dampakSukses": { "kas": -220000, "keamananBlok": 6, "kepercayaan": 4, "kepuasanBlok": 3, "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "kejar_ganti_rugi",
+        "label": "Minta Ganti Rugi Penuh ke Perusahaan Mobil Boks",
+        "biayaEnergi": 2,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.7,
+        "dampakSukses": { "keamananBlok": 5, "kepercayaan": 3, "gaya": "tegas", "gayaPoin": 3 },
+        "dampakGagal": { "keamananBlok": -3, "kepercayaan": -2, "gaya": "tegas", "gayaPoin": 1 }
+      },
+      {
+        "id": "ikat_tali_sementara",
+        "label": "Ikat Kawat Sementara Demi Hemat Anggaran",
+        "biayaEnergi": 1,
+        "biayaKas": 20000,
+        "dasarPeluangSukses": 0.6,
+        "dampakSukses": { "kas": -20000, "keamananBlok": 1, "gaya": "oportunis", "gayaPoin": 1 },
+        "dampakGagal": { "kas": -20000, "keamananBlok": -5, "kepercayaan": -3, "gaya": "oportunis", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "kam_penipuan_kupon",
+    "judul": "Sales Kupon Hadiah Mencurigakan Keliling",
+    "deskripsi": "Dua orang tak dikenal mengetuk rumah lansia menawarkan kupon undian berhadiah dengan syarat DP uang tunai.",
+    "kategori": "keamanan",
+    "tags": ["penipuan", "lansia", "keamanan"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Sesepuh", "Petugas Keamanan"],
+    "keparahan": 3,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "cegat_cek_surat",
+        "label": "Cegat Bersama Hansip & Cek Surat Tugas Resmi",
+        "biayaEnergi": 2,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.9,
+        "dampakSukses": { "keamananBlok": 7, "kepercayaan": 6, "reputasiRW": 2, "faksiDelta": { "faksi_sesepuh": 5 }, "gaya": "tegas", "gayaPoin": 3 },
+        "dampakGagal": { "kepercayaan": -2, "keamananBlok": -2, "gaya": "tegas", "gayaPoin": 1 }
+      },
+      {
+        "id": "broadcast_waspada",
+        "label": "Sebar Peringatan Cepat di Grup WA & Pengeras Suara",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.82,
+        "dampakSukses": { "keamananBlok": 4, "kepercayaan": 4, "gaya": "bijak", "gayaPoin": 2 },
+        "dampakGagal": { "keamananBlok": -3, "kepercayaan": -3, "gaya": "bijak", "gayaPoin": 1 }
+      },
+      {
+        "id": "tunda_sales",
+        "label": "Abaikan, Anggap Sales Biasa",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "adalahTunda": true,
+        "dampakSukses": { "keamananBlok": -5, "kepercayaan": -4 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "ling_got_mampet",
+    "judul": "Saluran Air Depan Warung Tersumbat",
+    "deskripsi": "Air got meluap ke jalan setiap kali ada cucian karena tumpukan plastik dan daun kering.",
+    "kategori": "lingkungan",
+    "tags": ["got", "air", "musim_hujan"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Ibu PKK", "Ketua Karang Taruna"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "kuras_got_karang_taruna",
+        "label": "Ajak Karang Taruna Kuras Got & Beli Konsumsi",
+        "biayaEnergi": 1,
+        "biayaKas": 120000,
+        "dasarPeluangSukses": 0.92,
+        "dampakSukses": { "kas": -120000, "kebersihanBlok": 7, "kepercayaan": 4, "faksiDelta": { "faksi_muda": 4 }, "gaya": "populis", "gayaPoin": 2 }
+      },
+      {
+        "id": "sewa_sedot_saluran",
+        "label": "Panggil Jasa Pembersih Saluran Profesional",
+        "biayaEnergi": 1,
+        "biayaKas": 280000,
+        "dasarPeluangSukses": 0.96,
+        "dampakSukses": { "kas": -280000, "kebersihanBlok": 8, "kepuasanBlok": 4, "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "imbau_pemilik_warung",
+        "label": "Minta Pemilik Warung Bersihkan Sendiri",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.68,
+        "dampakSukses": { "kebersihanBlok": 3, "loyalitasTokoh": -2, "gaya": "tegas", "gayaPoin": 2 },
+        "dampakGagal": { "kebersihanBlok": -4, "kepercayaan": -3, "gaya": "tegas", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "ling_pohon_miring",
+    "judul": "Dahan Pohon Mangga Dekat Kabel Listrik",
+    "deskripsi": "Pohon tua di Ujung Taman condong ke arah kabel tiang listrik. Warga khawatir tumbang saat angin kencang.",
+    "kategori": "lingkungan",
+    "tags": ["pohon", "listrik", "bahaya"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Petugas Keamanan", "Warga Kritis"],
+    "keparahan": 3,
+    "biayaEnergi": 2,
+    "opsi": [
+      {
+        "id": "sewa_pangkas_aman",
+        "label": "Sewa Tukang Pangkas Berpengalaman",
+        "biayaEnergi": 1,
+        "biayaKas": 250000,
+        "dasarPeluangSukses": 0.94,
+        "dampakSukses": { "kas": -250000, "keamananBlok": 6, "kepercayaan": 5, "kepuasanBlok": 4, "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "koordinasi_rw_dinas",
+        "label": "Ajukan Pemangkasan ke RW & Dinas Pertamanan",
+        "biayaEnergi": 2,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.74,
+        "dampakSukses": { "keamananBlok": 5, "reputasiRW": 2, "kepercayaan": 3, "gaya": "idealis", "gayaPoin": 2 },
+        "dampakGagal": { "kepercayaan": -3, "keamananBlok": -3, "gaya": "idealis", "gayaPoin": 1 }
+      },
+      {
+        "id": "tunda_pohon",
+        "label": "Pantau Dulu Sampai Minggu Depan",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "adalahTunda": true,
+        "dampakSukses": { "keamananBlok": -4, "kepercayaan": -2 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "ling_bakar_sampah",
+    "judul": "Asap Bakar Sampah Pagi Hari",
+    "deskripsi": "Ada warga membakar daun dan plastik di lahan kosong sehingga asapnya masuk ke rumah tetangga yang punya balita.",
+    "kategori": "lingkungan",
+    "tags": ["asap", "polusi", "kesehatan"],
+    "syaratKondisi": { "musim": "kemarau" },
+    "tokohTerlibat": ["Ibu PKK", "Warga Kritis"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "tegur_sopan_edukasi",
+        "label": "Temui Langsung & Ajak Pakai Karung Sampah RT",
+        "biayaEnergi": 1,
+        "biayaKas": 30000,
+        "dasarPeluangSukses": 0.88,
+        "dampakSukses": { "kas": -30000, "kebersihanBlok": 5, "kepercayaan": 4, "gaya": "bijak", "gayaPoin": 2 },
+        "dampakGagal": { "kas": -30000, "kepercayaan": -2, "gaya": "bijak", "gayaPoin": 1 }
+      },
+      {
+        "id": "larangan_tegas_wa",
+        "label": "Keluarkan Larangan Tegas Bakar Sampah",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.82,
+        "dampakSukses": { "kebersihanBlok": 4, "kepercayaan": 2, "faksiDelta": { "faksi_muda": 3, "faksi_sesepuh": -1 }, "gaya": "tegas", "gayaPoin": 2 }
+      },
+      {
+        "id": "biarkan_angin",
+        "label": "Minta Sabar Karena Sebentar Lagi Padam",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.6,
+        "adalahTunda": true,
+        "dampakSukses": { "kepercayaan": -3, "kebersihanBlok": -3 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "ling_proyek_developer",
+    "judul": "Tawaran Kontraktor Paving Jalan",
+    "deskripsi": "Kontraktor rekanan developer menawarkan perbaikan paving gang cepat, tetapi meminta tanda tangan spesifikasi tipis dengan imbalan komisi ke Kas RT.",
+    "kategori": "lingkungan",
+    "tags": ["kontraktor", "suap", "jalan"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Kontraktor", "Warga Kritis"],
+    "keparahan": 3,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "tolak_komisi_transparan",
+        "label": "Tolak Komisi & Minta Spesifikasi Standar Penuh",
+        "biayaEnergi": 2,
+        "biayaKas": 200000,
+        "dasarPeluangSukses": 0.9,
+        "dampakSukses": { "kas": -200000, "kepercayaan": 6, "reputasiRW": 4, "faksiDelta": { "faksi_muda": 4 }, "gaya": "idealis", "gayaPoin": 3 }
+      },
+      {
+        "id": "terima_suap_kontraktor",
+        "label": "Setujui Spesifikasi Tipis & Terima Dana Sponsor Rp900rb",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "adalahSuap": true,
+        "labelSuap": {
+          "pemberi": "Kontraktor Rekanan",
+          "nominalKas": 900000,
+          "tundaMinggu": 6,
+          "tuntutan": "Loloskan proyek drainase developer tanpa musyawarah warga"
+        },
+        "dampakSukses": { "kas": 900000, "kepercayaan": -4, "reputasiRW": -2, "loyalitasTokoh": 5, "tagMemori": "terima_suap_kontraktor", "gaya": "oportunis", "gayaPoin": 3 }
+      },
+      {
+        "id": "tunda_paving",
+        "label": "Tangguhkan Dulu Sampai Rapat Bulanan",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "adalahTunda": true,
+        "dampakSukses": { "kepercayaan": -1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "adm_surat_domisili",
+    "judul": "Antrean Surat Pengantar Domisili Mendesak",
+    "deskripsi": "Lima penghuni kos butuh surat pengantar KTP/kerja besok pagi, sementara stempel RT sempat terselip saat pindahan meja.",
+    "kategori": "administrasi",
+    "tags": ["surat", "domisili", "stempel"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Penghuni Kos", "Warga Kritis"],
+    "keparahan": 1,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "lembur_malam_ini",
+        "label": "Layani Malam Ini Juga Tanpa Biaya",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.95,
+        "dampakSukses": { "kepercayaan": 5, "faksiDelta": { "faksi_kos": 5 }, "gaya": "idealis", "gayaPoin": 2 }
+      },
+      {
+        "id": "tarik_kas_admin",
+        "label": "Proses Cepat dengan Iuran Administrasi Sukarela",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.85,
+        "dampakSukses": { "kas": 100000, "kepercayaan": 2, "faksiDelta": { "faksi_kos": 2 }, "gaya": "oportunis", "gayaPoin": 2 },
+        "dampakGagal": { "kepercayaan": -3, "faksiDelta": { "faksi_kos": -4 }, "gaya": "oportunis", "gayaPoin": 1 }
+      },
+      {
+        "id": "jadwal_minggu_depan",
+        "label": "Jadwalkan Ulang ke Hari Layanan Resmi",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.8,
+        "dampakSukses": { "faksiDelta": { "faksi_kos": -3 }, "gaya": "tegas", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "adm_audit_kas_kritis",
+    "judul": "Warga Kritis Minta Rincian Nota Kas RT",
+    "deskripsi": "Mas Fajar menanyakan selisih pembelian alat kebersihan bulan lalu di Grup WA dan meminta buku kas dibuka.",
+    "kategori": "administrasi",
+    "tags": ["kas", "transparansi", "audit"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Warga Kritis", "Si Gosip"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "buka_buku_kas",
+        "label": "Foto Semua Nota & Bagikan Terbuka di Grup WA",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.94,
+        "dampakSukses": { "kepercayaan": 6, "reputasiRW": 2, "loyalitasTokoh": 5, "faksiDelta": { "faksi_muda": 5 }, "gaya": "idealis", "gayaPoin": 3 }
+      },
+      {
+        "id": "undang_kopi_jelaskan",
+        "label": "Ajak Ngopi Bareng & Jelaskan Satu per Satu",
+        "biayaEnergi": 2,
+        "biayaKas": 50000,
+        "dasarPeluangSukses": 0.88,
+        "dampakSukses": { "kas": -50000, "kepercayaan": 4, "loyalitasTokoh": 7, "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "jawab_singkat_tersinggung",
+        "label": "Jawab Singkat: Semua Sudah Sesuai Prosedur",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.55,
+        "dampakSukses": { "kepercayaan": -1, "gaya": "tegas", "gayaPoin": 2 },
+        "dampakGagal": { "kepercayaan": -6, "loyalitasTokoh": -7, "faksiDelta": { "faksi_muda": -5 }, "gaya": "tegas", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "adm_pendataan_warga_baru",
+    "judul": "Pendataan Ulang Kartu Keluarga RW",
+    "deskripsi": "Sekretariat RW meminta rekap data KK dan penghuni kos terbaru dalam minggu ini untuk pemutakhiran data kelurahan.",
+    "kategori": "administrasi",
+    "tags": ["rw", "data", "kk"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Ibu PKK", "Juragan Kos"],
+    "keparahan": 2,
+    "biayaEnergi": 2,
+    "opsi": [
+      {
+        "id": "keliling_bareng_pkk",
+        "label": "Keliling Pintu ke Pintu Bersama Ibu PKK",
+        "biayaEnergi": 2,
+        "biayaKas": 50000,
+        "dasarPeluangSukses": 0.95,
+        "dampakSukses": { "kas": -50000, "reputasiRW": 6, "kepercayaan": 3, "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "form_online_wa",
+        "label": "Sebar Formulir Online Lewat Grup WA",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.72,
+        "dampakSukses": { "reputasiRW": 4, "faksiDelta": { "faksi_muda": 3 }, "gaya": "populis", "gayaPoin": 2 },
+        "dampakGagal": { "reputasiRW": -3, "kepercayaan": -2, "gaya": "populis", "gayaPoin": 1 }
+      },
+      {
+        "id": "kirim_data_lama",
+        "label": "Kirim Data Lama Saja Agar Cepat",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.6,
+        "dampakSukses": { "reputasiRW": 0, "gaya": "oportunis", "gayaPoin": 2 },
+        "dampakGagal": { "reputasiRW": -6, "kepercayaan": -2, "gaya": "oportunis", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "adm_donatur_parkir_vip",
+    "judul": "Permintaan Izin Parkir Khusus Warga Sultan",
+    "deskripsi": "Warga Sultan menawarkan sumbangan besar ke Kas RT jika diizinkan memasang rambu parkir khusus di bahu jalan depan rumahnya.",
+    "kategori": "administrasi",
+    "tags": ["suap", "parkir", "sultan"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Warga Sultan", "Warga Kritis"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "tolak_halus_jalan_umum",
+        "label": "Tolak Halus Karena Bahu Jalan Milik Bersama",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.9,
+        "dampakSukses": { "kepercayaan": 5, "loyalitasTokoh": -4, "faksiDelta": { "faksi_muda": 4 }, "gaya": "idealis", "gayaPoin": 3 }
+      },
+      {
+        "id": "terima_sponsor_sultan",
+        "label": "Izinkan Sementara & Terima Sumbangan Rp850.000",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "adalahSuap": true,
+        "labelSuap": {
+          "pemberi": "Warga Sultan",
+          "nominalKas": 850000,
+          "tundaMinggu": 5,
+          "tuntutan": "Tutup akses jalan untuk acara pribadi akhir pekan"
+        },
+        "dampakSukses": { "kas": 850000, "kepercayaan": -4, "loyalitasTokoh": 7, "kepuasanBlok": -3, "tagMemori": "terima_suap_sultan", "gaya": "oportunis", "gayaPoin": 3 }
+      },
+      {
+        "id": "lempar_musyawarah",
+        "label": "Bawa ke Forum Rapat Warga Bulan Depan",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.8,
+        "dampakSukses": { "kepercayaan": 2, "gaya": "bijak", "gayaPoin": 2 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "kes_posyandu_kurang_dana",
+    "judul": "Kader Posyandu Kekurangan PMT Balita",
+    "deskripsi": "Bu Sari melapor stok makanan tambahan untuk jadwal Posyandu minggu ini menipis karena harga bahan naik.",
+    "kategori": "kesehatan",
+    "tags": ["posyandu", "balita", "pkk"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Ibu PKK", "Warga Sultan"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "subsidi_kas_rt",
+        "label": "Alokasikan Rp200.000 dari Kas RT",
+        "biayaEnergi": 1,
+        "biayaKas": 200000,
+        "dasarPeluangSukses": 0.96,
+        "dampakSukses": { "kas": -200000, "kepercayaan": 5, "kepuasanBlok": 5, "faksiDelta": { "faksi_sesepuh": 4 }, "gaya": "populis", "gayaPoin": 2 }
+      },
+      {
+        "id": "galang_donasi_warga",
+        "label": "Galang Donasi Sukarela di Grup WA",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.78,
+        "dampakSukses": { "kepercayaan": 4, "kepuasanBlok": 4, "gaya": "bijak", "gayaPoin": 2 },
+        "dampakGagal": { "kepercayaan": -2, "kepuasanBlok": -2, "gaya": "bijak", "gayaPoin": 1 }
+      },
+      {
+        "id": "kurangi_porsi",
+        "label": "Sesuaikan Porsi Seadanya Bulan Ini",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.7,
+        "dampakSukses": { "kepuasanBlok": -3, "kepercayaan": -2, "gaya": "tegas", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "kes_lansia_sakit",
+    "judul": "Warga Lansia Sebatang Kara Butuh Rujukan",
+    "deskripsi": "Pak Tua di Gang Dalam demam tinggi dan tidak punya keluarga dekat di kota. Tetangga bingung mengurus surat pengantar.",
+    "kategori": "kesehatan",
+    "tags": ["lansia", "puskesmas", "sosial"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Sesepuh", "Ibu PKK"],
+    "keparahan": 3,
+    "biayaEnergi": 2,
+    "opsi": [
+      {
+        "id": "antar_langsung_puskesmas",
+        "label": "Antar Langsung ke Puskesmas & Urus Surat",
+        "biayaEnergi": 2,
+        "biayaKas": 100000,
+        "dasarPeluangSukses": 0.95,
+        "dampakSukses": { "kas": -100000, "kepercayaan": 7, "reputasiRW": 3, "faksiDelta": { "faksi_sesepuh": 5 }, "gaya": "idealis", "gayaPoin": 3 }
+      },
+      {
+        "id": "kirim_karang_taruna",
+        "label": "Minta Karang Taruna & PKK Mengawal",
+        "biayaEnergi": 1,
+        "biayaKas": 100000,
+        "dasarPeluangSukses": 0.86,
+        "dampakSukses": { "kas": -100000, "kepercayaan": 5, "faksiDelta": { "faksi_muda": 3 }, "gaya": "bijak", "gayaPoin": 2 },
+        "dampakGagal": { "kas": -100000, "kepercayaan": -2, "gaya": "bijak", "gayaPoin": 1 }
+      },
+      {
+        "id": "hubungi_kelurahan_saja",
+        "label": "Telepon Layanan Sosial Kelurahan",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.65,
+        "dampakSukses": { "kepercayaan": 2, "reputasiRW": 1, "gaya": "tegas", "gayaPoin": 1 },
+        "dampakGagal": { "kepercayaan": -5, "kepuasanBlok": -4, "gaya": "tegas", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "kes_air_keruh",
+    "judul": "Air Sumur Warga Berbau Besi",
+    "deskripsi": "Beberapa rumah di Ujung Taman mengeluhkan air keruh setelah perbaikan pipa jalan utama.",
+    "kategori": "kesehatan",
+    "tags": ["air", "pipa", "kesehatan"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Warga Kritis", "Kontraktor"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "beli_air_bersih_tangki",
+        "label": "Pesan 1 Tangki Air Bersih Darurat",
+        "biayaEnergi": 1,
+        "biayaKas": 250000,
+        "dasarPeluangSukses": 0.94,
+        "dampakSukses": { "kas": -250000, "kepercayaan": 5, "kepuasanBlok": 5, "gaya": "populis", "gayaPoin": 2 }
+      },
+      {
+        "id": "protes_ke_rw_pdam",
+        "label": "Kirim Keluhan Resmi ke RW & Pengelola Pipa",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.78,
+        "dampakSukses": { "kepuasanBlok": 3, "reputasiRW": 2, "gaya": "tegas", "gayaPoin": 2 },
+        "dampakGagal": { "kepuasanBlok": -3, "kepercayaan": -3, "gaya": "tegas", "gayaPoin": 1 }
+      },
+      {
+        "id": "tunda_air",
+        "label": "Imbau Endapkan Air Dulu Sehari",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "adalahTunda": true,
+        "dampakSukses": { "kepercayaan": -2, "kepuasanBlok": -3 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "kes_tikus_got",
+    "judul": "Serangan Tikus Got di Area Warung",
+    "deskripsi": "Pemilik warung mengeluh tikus got makin berani berkeliaran di malam hari.",
+    "kategori": "kesehatan",
+    "tags": ["tikus", "warung", "kebersihan"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Ibu PKK", "Petugas Keamanan"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "perangkap_masal",
+        "label": "Beli Perangkap & Tutup Lubang Got Rusak",
+        "biayaEnergi": 1,
+        "biayaKas": 150000,
+        "dasarPeluangSukses": 0.9,
+        "dampakSukses": { "kas": -150000, "kebersihanBlok": 6, "kepercayaan": 4, "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "kerja_bakti_bersih",
+        "label": "Kerja Bakti Bersih-Bersih Area Warung",
+        "biayaEnergi": 2,
+        "biayaKas": 50000,
+        "dasarPeluangSukses": 0.85,
+        "dampakSukses": { "kas": -50000, "kebersihanBlok": 5, "kepercayaan": 4, "gaya": "idealis", "gayaPoin": 2 }
+      },
+      {
+        "id": "tunda_tikus",
+        "label": "Serahkan ke Pemilik Warung Masing-Masing",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "adalahTunda": true,
+        "dampakSukses": { "kebersihanBlok": -3, "kepercayaan": -2 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "bud_lomba_17an",
+    "judul": "Panitia 17-an Minta Dana Lomba",
+    "deskripsi": "Karang Taruna mengajukan proposal lomba panjat pinang, tarik tambang, dan malam tirakatan.",
+    "kategori": "budaya_agama",
+    "tags": ["17an", "karang_taruna", "acara"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Ketua Karang Taruna", "Sesepuh"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "danai_penuh_17an",
+        "label": "Setujui Rp350.000 & Ikut Buka Acara",
+        "biayaEnergi": 1,
+        "biayaKas": 350000,
+        "dasarPeluangSukses": 0.96,
+        "dampakSukses": { "kas": -350000, "kepercayaan": 6, "kepuasanBlok": 6, "faksiDelta": { "faksi_muda": 6, "faksi_sesepuh": 3 }, "gaya": "populis", "gayaPoin": 3 }
+      },
+      {
+        "id": "hemat_gotong_royong",
+        "label": "Setujui Rp150.000 + Iuran Sponsor Warung",
+        "biayaEnergi": 2,
+        "biayaKas": 150000,
+        "dasarPeluangSukses": 0.85,
+        "dampakSukses": { "kas": -150000, "kepercayaan": 4, "kepuasanBlok": 4, "faksiDelta": { "faksi_muda": 4 }, "gaya": "bijak", "gayaPoin": 2 },
+        "dampakGagal": { "kas": -150000, "kepercayaan": -1, "gaya": "bijak", "gayaPoin": 1 }
+      },
+      {
+        "id": "tolak_hemat_kas",
+        "label": "Tunda Lomba Besar, Cukup Malam Tirakatan",
+        "biayaEnergi": 1,
+        "biayaKas": 50000,
+        "dasarPeluangSukses": 0.75,
+        "dampakSukses": { "kas": -50000, "faksiDelta": { "faksi_muda": -5, "faksi_sesepuh": 2 }, "gaya": "tegas", "gayaPoin": 2 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "bud_jadwal_toa",
+    "judul": "Masukan Soal Volume Pengeras Suara",
+    "deskripsi": "Seorang warga penghuni baru bertanya dengan sopan apakah volume pengeras suara pengumuman RT malam bisa sedikit diturunkan.",
+    "kategori": "budaya_agama",
+    "tags": ["harmoni", "komunikasi", "budaya"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Sesepuh", "Penghuni Kos"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "dialog_hangat_sesepuh",
+        "label": "Berdiskusi Hangat dengan Sesepuh Soal Keseimbangan",
+        "biayaEnergi": 2,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.9,
+        "dampakSukses": { "kepercayaan": 5, "kepuasanBlok": 4, "faksiDelta": { "faksi_sesepuh": 2, "faksi_kos": 4 }, "gaya": "bijak", "gayaPoin": 3 },
+        "dampakGagal": { "kepercayaan": -2, "loyalitasTokoh": -3, "gaya": "bijak", "gayaPoin": 1 }
+      },
+      {
+        "id": "pengumuman_via_wa",
+        "label": "Alihkan Pengumuman Rutin Malam ke Grup WA",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.85,
+        "dampakSukses": { "kepercayaan": 3, "faksiDelta": { "faksi_muda": 3, "faksi_kos": 3, "faksi_sesepuh": -1 }, "gaya": "idealis", "gayaPoin": 2 }
+      },
+      {
+        "id": "pertahankan_tradisi",
+        "label": "Pertahankan Cara Lama Agar Warga Senior Terinformasi",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.8,
+        "dampakSukses": { "faksiDelta": { "faksi_sesepuh": 3, "faksi_kos": -3 }, "gaya": "populis", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "bud_buka_bersama",
+    "judul": "Wacana Buka Puasa & Silaturahmi Lintas Blok",
+    "deskripsi": "Ibu PKK mengusulkan acara makan bersama sederhana di balai warga untuk mengakrabkan warga lama dan penghuni kos.",
+    "kategori": "budaya_agama",
+    "tags": ["silaturahmi", "ramadan", "guyub"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Ibu PKK", "Sesepuh"],
+    "keparahan": 1,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "potluck_bersama",
+        "label": "Bawa Makanan Masing-Masing + Subsidi Minum Kas RT",
+        "biayaEnergi": 1,
+        "biayaKas": 120000,
+        "dasarPeluangSukses": 0.96,
+        "dampakSukses": { "kas": -120000, "kepercayaan": 6, "kepuasanBlok": 5, "faksiDelta": { "faksi_sesepuh": 3, "faksi_kos": 4 }, "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "catering_kas",
+        "label": "Pesan Nasi Kotak Penuh dari Kas RT",
+        "biayaEnergi": 1,
+        "biayaKas": 300000,
+        "dasarPeluangSukses": 0.95,
+        "dampakSukses": { "kas": -300000, "kepercayaan": 7, "kepuasanBlok": 6, "gaya": "populis", "gayaPoin": 3 }
+      },
+      {
+        "id": "lewatkan_acara",
+        "label": "Tunda Acara Demi Menghemat Kas",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "dampakSukses": { "kepercayaan": -1, "faksiDelta": { "faksi_sesepuh": -2 }, "gaya": "tegas", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "bud_takziah_warga",
+    "judul": "Koordinasi Takziah & Tenda Duka",
+    "deskripsi": "Keluarga warga di Blok Depan berduka. Warga meminta bantuan koordinasi tenda sementara dan pengaturan lalu lintas gang.",
+    "kategori": "budaya_agama",
+    "tags": ["duka", "gotong_royong", "sosial"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Sesepuh", "Petugas Keamanan"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "gerak_cepat_santunan",
+        "label": "Kirim Santunan Kas Sosial & Atur Parkir Bersama Hansip",
+        "biayaEnergi": 1,
+        "biayaKas": 200000,
+        "dasarPeluangSukses": 0.98,
+        "dampakSukses": { "kas": -200000, "kepercayaan": 7, "kepuasanBlok": 5, "faksiDelta": { "faksi_sesepuh": 5 }, "gaya": "bijak", "gayaPoin": 3 }
+      },
+      {
+        "id": "bantu_tenaga_karang_taruna",
+        "label": "Kerahkan Karang Taruna Pasang Tenda & Urunan Spontan",
+        "biayaEnergi": 2,
+        "biayaKas": 50000,
+        "dasarPeluangSukses": 0.94,
+        "dampakSukses": { "kas": -50000, "kepercayaan": 6, "faksiDelta": { "faksi_muda": 4, "faksi_sesepuh": 3 }, "gaya": "idealis", "gayaPoin": 2 }
+      },
+      {
+        "id": "kirim_karangan_ucapan",
+        "label": "Wakilkan Pengurus Saja Karena Jadwal Padat",
+        "biayaEnergi": 0,
+        "biayaKas": 100000,
+        "dasarPeluangSukses": 0.8,
+        "dampakSukses": { "kas": -100000, "kepercayaan": -2, "faksiDelta": { "faksi_sesepuh": -3 }, "gaya": "oportunis", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "bud_senam_minggu",
+    "judul": "Usulan Senam Minggu Pagi di Lapangan Kecil",
+    "deskripsi": "Ibu PKK dan anak muda ingin lapangan kecil dipakai senam pagi tiap Minggu, namun sebagian warga ingin ketenangan pagi.",
+    "kategori": "budaya_agama",
+    "tags": ["senam", "olahraga", "kompromi"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Ibu PKK", "Ketua Karang Taruna"],
+    "keparahan": 1,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "setujui_jam_wajar",
+        "label": "Izinkan Pukul 07.00–08.00 dengan Volume Sedang",
+        "biayaEnergi": 1,
+        "biayaKas": 50000,
+        "dasarPeluangSukses": 0.94,
+        "dampakSukses": { "kas": -50000, "kepercayaan": 4, "kepuasanBlok": 4, "faksiDelta": { "faksi_muda": 3, "faksi_sesepuh": 2 }, "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "dukung_penuh_snack",
+        "label": "Dukung Penuh & Sediakan Air Mineral dari Kas",
+        "biayaEnergi": 1,
+        "biayaKas": 120000,
+        "dasarPeluangSukses": 0.95,
+        "dampakSukses": { "kas": -120000, "kepercayaan": 5, "faksiDelta": { "faksi_muda": 5 }, "gaya": "populis", "gayaPoin": 2 }
+      },
+      {
+        "id": "tolak_demi_ketenangan",
+        "label": "Tolak Agar Minggu Pagi Tetap Tenang",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.8,
+        "dampakSukses": { "faksiDelta": { "faksi_muda": -4, "faksi_sesepuh": 2 }, "gaya": "tegas", "gayaPoin": 2 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "kam_balap_liar_ujung",
+    "judul": "Motor Knalpot Brong Melintas Tengah Malam",
+    "deskripsi": "Beberapa remaja luar RT sering menggeber motor berknalpot brong di jalan depan Ujung Taman.",
+    "kategori": "keamanan",
+    "tags": ["knalpot", "malam", "remaja"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Ketua Karang Taruna", "Petugas Keamanan"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "portal_jam_malam",
+        "label": "Tutup Portal Setengah Mulai Pukul 23.00",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.88,
+        "dampakSukses": { "keamananBlok": 6, "kepercayaan": 4, "faksiDelta": { "faksi_sesepuh": 3 }, "gaya": "tegas", "gayaPoin": 2 }
+      },
+      {
+        "id": "pasang_polisi_tidur_karet",
+        "label": "Pasang Polisi Tidur Karet di Titik Rawan",
+        "biayaEnergi": 1,
+        "biayaKas": 250000,
+        "dasarPeluangSukses": 0.92,
+        "dampakSukses": { "kas": -250000, "keamananBlok": 7, "kepuasanBlok": 4, "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "tunda_knalpot",
+        "label": "Abaikan, Nanti Juga Bubar Sendiri",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "adalahTunda": true,
+        "dampakSukses": { "keamananBlok": -4, "kepercayaan": -3 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "adm_iuran_menunggak",
+    "judul": "Lima Rumah Menunggak Iuran Tiga Bulan",
+    "deskripsi": "Bendahara sementara melaporkan lima KK belum membayar iuran keamanan dan sampah berturut-turut.",
+    "kategori": "administrasi",
+    "tags": ["iuran", "tunggakan", "kas"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Warga Kritis", "Si Gosip"],
+    "keparahan": 2,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "datangi_persuasif",
+        "label": "Kunjungi Baik-Baik & Tawarkan Skema Cicil",
+        "biayaEnergi": 2,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.86,
+        "dampakSukses": { "kas": 250000, "kepercayaan": 4, "kepuasanBlok": 3, "gaya": "bijak", "gayaPoin": 3 },
+        "dampakGagal": { "kepercayaan": -1, "gaya": "bijak", "gayaPoin": 1 }
+      },
+      {
+        "id": "surat_tagihan_resmi",
+        "label": "Kirim Surat Tagihan Resmi Bertanda Stempel RT",
+        "biayaEnergi": 1,
+        "biayaKas": 20000,
+        "dasarPeluangSukses": 0.78,
+        "dampakSukses": { "kas": 280000, "kepercayaan": 0, "loyalitasTokoh": -3, "gaya": "tegas", "gayaPoin": 2 },
+        "dampakGagal": { "kas": -20000, "kepercayaan": -4, "gaya": "tegas", "gayaPoin": 1 }
+      },
+      {
+        "id": "bebaskan_yang_sulit",
+        "label": "Subsidi Silang bagi Keluarga yang Sedang Kesulitan",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.9,
+        "dampakSukses": { "kepercayaan": 6, "kepuasanBlok": 4, "faksiDelta": { "faksi_muda": 3 }, "gaya": "idealis", "gayaPoin": 3 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "sos_wifi_gratis_balai",
+    "judul": "Usulan Pasang WiFi Balai Warga",
+    "deskripsi": "Anak muda mengusulkan pemasangan WiFi di balai warga untuk rapat, belajar siswa, dan arsip digital RT.",
+    "kategori": "sosial",
+    "tags": ["wifi", "balai", "pemuda"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Ketua Karang Taruna", "Warga Kritis"],
+    "keparahan": 1,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "pasang_paket_hemat",
+        "label": "Pasang Paket Hemat dengan Jam Akses Belajar",
+        "biayaEnergi": 1,
+        "biayaKas": 250000,
+        "dasarPeluangSukses": 0.94,
+        "dampakSukses": { "kas": -250000, "kepercayaan": 4, "faksiDelta": { "faksi_muda": 6, "faksi_kos": 3 }, "gaya": "populis", "gayaPoin": 2 }
+      },
+      {
+        "id": "cari_sponsor_sultan",
+        "label": "Ajak Warga Sultan Patungan Biaya Pasang",
+        "biayaEnergi": 2,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.72,
+        "dampakSukses": { "kepercayaan": 4, "faksiDelta": { "faksi_muda": 5 }, "gaya": "bijak", "gayaPoin": 2 },
+        "dampakGagal": { "kepercayaan": -2, "faksiDelta": { "faksi_muda": -2 }, "gaya": "bijak", "gayaPoin": 1 }
+      },
+      {
+        "id": "tolak_fokus_keamanan",
+        "label": "Tolak Dulu, Prioritaskan Dana untuk Keamanan",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.85,
+        "dampakSukses": { "faksiDelta": { "faksi_muda": -4, "faksi_sesepuh": 2 }, "gaya": "tegas", "gayaPoin": 2 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "kes_kolesterol_arisan",
+    "judul": "Cek Kesehatan Gratis Bersama Puskesmas",
+    "deskripsi": "Puskesmas menawarkan jadwal cek tensi dan gula darah gratis di RT jika pengurus menyiapkan tempat dan konsumsi sederhana.",
+    "kategori": "kesehatan",
+    "tags": ["puskesmas", "lansia", "cek_kesehatan"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Ibu PKK", "Sesepuh"],
+    "keparahan": 1,
+    "biayaEnergi": 1,
+    "opsi": [
+      {
+        "id": "fasilitasi_penuh",
+        "label": "Siapkan Balai & Teh Hangat dari Kas RT",
+        "biayaEnergi": 1,
+        "biayaKas": 120000,
+        "dasarPeluangSukses": 0.97,
+        "dampakSukses": { "kas": -120000, "kepercayaan": 6, "reputasiRW": 3, "faksiDelta": { "faksi_sesepuh": 5 }, "gaya": "bijak", "gayaPoin": 2 }
+      },
+      {
+        "id": "gabung_posyandu",
+        "label": "Gabungkan dengan Jadwal Posyandu Biar Hemat",
+        "biayaEnergi": 1,
+        "biayaKas": 50000,
+        "dasarPeluangSukses": 0.88,
+        "dampakSukses": { "kas": -50000, "kepercayaan": 4, "reputasiRW": 2, "gaya": "idealis", "gayaPoin": 2 }
+      },
+      {
+        "id": "tunda_cek_kesehatan",
+        "label": "Jadwalkan Lain Waktu Karena Ruangan Dipakai",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "adalahTunda": true,
+        "dampakSukses": { "reputasiRW": -2, "kepercayaan": -2 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  },
+  {
+    "id": "adm_dana_hibah_rw",
+    "judul": "Verifikasi Proposal Dana Kebersihan RW",
+    "deskripsi": "RW membuka peluang dana stimulan kebersihan Rp500.000 bagi RT yang menyerahkan proposal rapi minggu ini.",
+    "kategori": "administrasi",
+    "tags": ["rw", "dana", "proposal"],
+    "syaratKondisi": {},
+    "tokohTerlibat": ["Warga Kritis", "Ibu PKK"],
+    "keparahan": 1,
+    "biayaEnergi": 2,
+    "opsi": [
+      {
+        "id": "susun_proposal_rapi",
+        "label": "Lembur Susun Proposal & Lampirkan Foto Kondisi",
+        "biayaEnergi": 2,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.85,
+        "dampakSukses": { "kas": 500000, "reputasiRW": 5, "kepercayaan": 3, "gaya": "idealis", "gayaPoin": 3 },
+        "dampakGagal": { "reputasiRW": 1, "gaya": "idealis", "gayaPoin": 1 }
+      },
+      {
+        "id": "kirim_proposal_ringkas",
+        "label": "Kirim Proposal Singkat Seadanya",
+        "biayaEnergi": 1,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 0.55,
+        "dampakSukses": { "kas": 300000, "reputasiRW": 2, "gaya": "oportunis", "gayaPoin": 2 },
+        "dampakGagal": { "reputasiRW": -2, "gaya": "oportunis", "gayaPoin": 1 }
+      },
+      {
+        "id": "lewatkan_hibah",
+        "label": "Fokus ke Masalah Internal Dulu",
+        "biayaEnergi": 0,
+        "biayaKas": 0,
+        "dasarPeluangSukses": 1,
+        "dampakSukses": { "gaya": "tegas", "gayaPoin": 1 }
+      }
+    ],
+    "eskalasiJikaDiabaikan": null
+  }
+]
