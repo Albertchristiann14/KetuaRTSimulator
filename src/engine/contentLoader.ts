@@ -3,6 +3,7 @@ import archetypesRaw from '../content/archetypes.json';
 import calendarRaw from '../content/calendar.json';
 import casesRaw from '../content/cases.json';
 import titlesRaw from '../content/titles.json';
+import waTemplatesRaw from '../content/waTemplates.json';
 import { BlokWargaSchema, FaksiSchema, Kasus, KasusSchema, ProyekSchema } from './schemas';
 
 export const ArketipeItemSchema = z.object({
@@ -40,10 +41,28 @@ export type ArchetypesContent = z.infer<typeof ArchetypesContentSchema>;
 export type CalendarMonth = z.infer<typeof CalendarMonthSchema>;
 export type TitleDef = z.infer<typeof TitleDefSchema>;
 
+export const WaTemplatesSchema = z.object({
+  keluhan: z.array(z.string()).min(1),
+  hoaks: z.array(z.string()).min(1),
+  gosip: z.array(z.string()).min(1),
+  pujian: z.array(z.string()).min(1),
+  sindiranLawan: z.array(z.string()).min(1),
+});
+
+export type WaTemplates = z.infer<typeof WaTemplatesSchema>;
+
 let cachedArchetypes: ArchetypesContent | null = null;
 let cachedCalendar: CalendarMonth[] | null = null;
 let cachedTitles: TitleDef[] | null = null;
 let cachedCases: Kasus[] | null = null;
+let cachedWaTemplates: WaTemplates | null = null;
+
+export function getWaTemplatesContent(): WaTemplates {
+  if (!cachedWaTemplates) {
+    cachedWaTemplates = WaTemplatesSchema.parse(waTemplatesRaw);
+  }
+  return cachedWaTemplates;
+}
 
 export function getCasesContent(): Kasus[] {
   if (!cachedCases) {
