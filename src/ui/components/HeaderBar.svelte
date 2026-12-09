@@ -2,7 +2,7 @@
   import { getCalendarByMonth } from "../../engine";
   import type { Run } from "../../engine";
   import { gameStore } from "../store";
-  import type { WaktuSuasana } from "./IsometricMap.svelte";
+  import type { WaktuSuasana } from "../store";
 
   let {
     run,

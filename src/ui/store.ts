@@ -15,6 +15,7 @@ import {
 import { exportRunToJson, importRunFromJson, loadRun, saveRun } from '../storage/saveManager';
 
 export type TabId = 'laporan' | 'wa' | 'warga' | 'kas';
+export type WaktuSuasana = 'siang' | 'sore' | 'malam';
 
 export interface FloatingItem {
   id: number;

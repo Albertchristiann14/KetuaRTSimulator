@@ -5,11 +5,10 @@
   import FloatingDelta from './ui/components/FloatingDelta.svelte';
   import HeaderBar from './ui/components/HeaderBar.svelte';
   import IsometricMap from './ui/components/IsometricMap.svelte';
-  import type { WaktuSuasana } from './ui/components/IsometricMap.svelte';
   import MenuModal from './ui/components/MenuModal.svelte';
   import WeekSummaryModal from './ui/components/WeekSummaryModal.svelte';
   import { gameStore } from './ui/store';
-  import type { TabId } from './ui/store';
+  import type { TabId, WaktuSuasana } from './ui/store';
   import GrupWaTab from './ui/tabs/GrupWaTab.svelte';
   import KasProyekTab from './ui/tabs/KasProyekTab.svelte';
   import LaporanTab from './ui/tabs/LaporanTab.svelte';

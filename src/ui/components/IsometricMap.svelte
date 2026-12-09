@@ -2,8 +2,7 @@
   import { onMount } from "svelte";
   import { getCalendarByMonth, getCasesContent } from "../../engine";
   import type { Run } from "../../engine";
-
-  export type WaktuSuasana = "siang" | "sore" | "malam";
+  import type { WaktuSuasana } from "../store";
 
   let {
     run,
