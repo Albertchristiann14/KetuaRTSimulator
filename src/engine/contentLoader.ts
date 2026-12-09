@@ -2,9 +2,10 @@ import { z } from 'zod';
 import archetypesRaw from '../content/archetypes.json';
 import calendarRaw from '../content/calendar.json';
 import casesRaw from '../content/cases.json';
+import projectsRaw from '../content/projects.json';
 import titlesRaw from '../content/titles.json';
 import waTemplatesRaw from '../content/waTemplates.json';
-import { BlokWargaSchema, FaksiSchema, Kasus, KasusSchema, ProyekSchema } from './schemas';
+import { BlokWargaSchema, FaksiSchema, Kasus, KasusSchema, Proyek, ProyekSchema } from './schemas';
 
 export const ArketipeItemSchema = z.object({
   arketipe: z.string(),
@@ -55,7 +56,15 @@ let cachedArchetypes: ArchetypesContent | null = null;
 let cachedCalendar: CalendarMonth[] | null = null;
 let cachedTitles: TitleDef[] | null = null;
 let cachedCases: Kasus[] | null = null;
+let cachedProjects: Proyek[] | null = null;
 let cachedWaTemplates: WaTemplates | null = null;
+
+export function getProjectsContent(): Proyek[] {
+  if (!cachedProjects) {
+    cachedProjects = z.array(ProyekSchema).min(20).parse(projectsRaw);
+  }
+  return cachedProjects;
+}
 
 export function getWaTemplatesContent(): WaTemplates {
   if (!cachedWaTemplates) {

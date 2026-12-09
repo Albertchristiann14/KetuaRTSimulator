@@ -25,7 +25,7 @@ export function pilihGelarAkhir(
   }
 
   const musuhTokoh = run.tokohKunci.filter((t) => t.loyalitas < 35).length;
-  const pernahSuap = run.utangPolitik.length > 0;
+  const pernahSuap = run.utangPolitik.length > 0 || run.jumlahPenggelapan > 0;
   const suapDeveloper = run.utangPolitik.some(
     (u) => u.pemberi.toLowerCase().includes('kontraktor') && u.status === 'dipenuhi'
   );
@@ -68,16 +68,27 @@ export function hitungPemilihan(run: Run): HasilPemilihan {
   for (const u of run.utangPolitik) {
     penaltiUtang += u.status === 'ditolak' ? 2.0 : 5.0;
   }
+  const penaltiKorupsi = run.jumlahPenggelapan * 4 + (run.terkenaAudit ? 10 : 0);
 
   const lawan = run.tokohKunci.find((t) => t.isLawanPolitik);
   const penaltiLawan = 6 + (lawan && lawan.loyalitas < 55 ? (55 - lawan.loyalitas) * 0.25 : 0);
   const penaltiHoaks = run.jumlahHoaksDibiarkan * 2.5;
-  const penaltiSkandalLawan = Number((penaltiUtang + penaltiLawan + penaltiHoaks).toFixed(2));
+  const penaltiSkandalLawan = Number(
+    (penaltiUtang + penaltiKorupsi + penaltiLawan + penaltiHoaks).toFixed(2)
+  );
+
+  // Bonus integritas (keputusan M2): 100% bebas suap & penggelapan + aktif bangun proyek
+  const proyekSelesai = run.proyek.filter((p) => p.status === 'selesai').length;
+  const bersihTotal = run.utangPolitik.length === 0 && run.jumlahPenggelapan === 0;
+  const bonusIntegritas = bersihTotal
+    ? Number(Math.min(8, 2 + proyekSelesai * 1.5).toFixed(1))
+    : 0;
 
   const suaraMentah =
     0.45 * kepuasanBlok +
     0.35 * rataDukunganFaksi +
-    0.2 * pengaruhTokohKunci -
+    0.2 * pengaruhTokohKunci +
+    bonusIntegritas -
     penaltiSkandalLawan;
 
   const suaraPemain = Number(clamp(suaraMentah, 0, 100).toFixed(1));
@@ -92,6 +103,7 @@ export function hitungPemilihan(run: Run): HasilPemilihan {
     rataDukunganFaksi: Number(rataDukunganFaksi.toFixed(1)),
     pengaruhTokohKunci: Number(pengaruhTokohKunci.toFixed(1)),
     penaltiSkandalLawan,
+    bonusIntegritas,
     gelarId: gelar.id,
     gelarNama: gelar.nama,
     gelarDeskripsi: gelar.deskripsi,

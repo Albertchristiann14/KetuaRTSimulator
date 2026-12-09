@@ -4,6 +4,7 @@ export * from './contentLoader';
 export * from './initRun';
 export * from './tick';
 export * from './cases';
+export * from './projects';
 export * from './politics';
 export * from './election';
 export { migrateRunData } from './migration';

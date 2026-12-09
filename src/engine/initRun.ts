@@ -1,4 +1,4 @@
-import { getArchetypesContent } from './contentLoader';
+import { getArchetypesContent, getProjectsContent } from './contentLoader';
 import { createRng } from './rng';
 import {
   BlokWarga,
@@ -180,9 +180,14 @@ export function initRun(seed: string, options: InitRunOptions = {}): Run {
     kasusSelesaiIds: [],
     pesanWA: pesanAwal,
     aksiWATersisa: 2,
-    proyek: content.proyekDummy.map((p) => ({ ...p })),
+    proyek: getProjectsContent().map((p) => ({
+      ...p,
+      efek: p.efek ? { ...p.efek } : undefined,
+    })),
     tagihanSuapMenunggu: [],
     jumlahHoaksDibiarkan: 0,
+    jumlahPenggelapan: 0,
+    terkenaAudit: false,
     ringkasanTerakhir: null,
     hasilPemilihan: null,
     selesai: false,

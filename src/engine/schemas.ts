@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const VERSI_SKEMA_SAAT_INI = 1;
+export const VERSI_SKEMA_SAAT_INI = 2;
 
 export const KategoriKasusSchema = z.enum([
   'sosial',
@@ -174,7 +174,7 @@ export const KonsekuensiTertundaSchema = z.object({
   id: z.string(),
   mingguEksekusi: z.number().int(),
   sumberKasusId: z.string(),
-  tipe: z.enum(['eskalasi_kasus', 'tagihan_suap', 'efek_proyek']),
+  tipe: z.enum(['eskalasi_kasus', 'tagihan_suap', 'efek_proyek', 'audit_rw']),
   payload: z.object({
     judul: z.string(),
     deskripsi: z.string(),
@@ -189,16 +189,32 @@ export const KonsekuensiTertundaSchema = z.object({
 });
 export type KonsekuensiTertunda = z.infer<typeof KonsekuensiTertundaSchema>;
 
+export const EfekProyekSchema = z.object({
+  kepercayaan: z.number().default(0),
+  reputasiRW: z.number().default(0),
+  kepuasanBlok: z.number().default(0),
+  keamananBlok: z.number().default(0),
+  kebersihanBlok: z.number().default(0),
+  bonusSukses: z.number().default(0),
+  kasBulanan: z.number().default(0),
+  kurangiRisikoHujan: z.boolean().default(false),
+  kurangiRisikoMaling: z.boolean().default(false),
+});
+export type EfekProyek = z.infer<typeof EfekProyekSchema>;
+
 export const ProyekSchema = z.object({
   id: z.string(),
   kategori: z.enum(['keamanan', 'lingkungan', 'sosial', 'infrastruktur']),
   nama: z.string(),
   biayaKas: z.number().int().nonnegative(),
+  biayaEnergi: z.number().int().min(0).max(5).default(1),
   durasiMinggu: z.number().int().positive(),
   syarat: z.string(),
+  minReputasiRW: z.number().int().min(0).max(100).optional(),
   status: z.enum(['tersedia', 'berjalan', 'selesai', 'segera_hadir_m2']),
   efekPasif: z.string(),
   progres: z.number().int().nonnegative().default(0),
+  efek: EfekProyekSchema.optional(),
 });
 export type Proyek = z.infer<typeof ProyekSchema>;
 
@@ -256,6 +272,7 @@ export const HasilPemilihanSchema = z.object({
   rataDukunganFaksi: z.number(),
   pengaruhTokohKunci: z.number(),
   penaltiSkandalLawan: z.number(),
+  bonusIntegritas: z.number().default(0),
   gelarId: z.string(),
   gelarNama: z.string(),
   gelarDeskripsi: z.string(),
@@ -314,6 +331,8 @@ export const RunSchema = z.object({
   proyek: z.array(ProyekSchema),
   tagihanSuapMenunggu: z.array(z.string()).default([]),
   jumlahHoaksDibiarkan: z.number().int().nonnegative().default(0),
+  jumlahPenggelapan: z.number().int().nonnegative().default(0),
+  terkenaAudit: z.boolean().default(false),
   ringkasanTerakhir: RingkasanMingguSchema.nullable(),
   hasilPemilihan: HasilPemilihanSchema.nullable(),
   selesai: z.boolean(),

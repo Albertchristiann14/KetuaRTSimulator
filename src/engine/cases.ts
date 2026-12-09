@@ -1,4 +1,5 @@
 import { getCalendarByMonth } from './contentLoader';
+import { hitungBonusProyekSukses } from './projects';
 import { createRng, RngStream } from './rng';
 import {
   AlasanPerubahan,
@@ -28,7 +29,8 @@ export function hitungPeluangSukses(
   kasus: Kasus,
   opsi: OpsiKasus,
   tokoh: TokohKunci | undefined,
-  rng: RngStream
+  rng: RngStream,
+  bonusProyek = 0
 ): number {
   if (opsi.dasarPeluangSukses >= 1) return 1;
 
@@ -39,7 +41,8 @@ export function hitungPeluangSukses(
 
   const raw =
     opsi.dasarPeluangSukses +
-    relasiTokoh * w2 -
+    relasiTokoh * w2 +
+    bonusProyek -
     (kasus.keparahan - 1) * w3 +
     acakTerkontrol;
 
@@ -188,7 +191,8 @@ export function selesaikanOpsiKasus(
   const tokohUtama = tokohKunci.find((t) => t.id === ka.tokohUtamaId);
   const blokTarget = blokWarga.find((b) => b.id === ka.blokTargetId);
 
-  const peluangSukses = hitungPeluangSukses(def, opsi, tokohUtama, rng);
+  const bonusProyek = hitungBonusProyekSukses(state);
+  const peluangSukses = hitungPeluangSukses(def, opsi, tokohUtama, rng, bonusProyek);
   const sukses = rng.chance(peluangSukses);
   const dampak: DampakOpsi = sukses || !opsi.dampakGagal ? opsi.dampakSukses : opsi.dampakGagal;
 

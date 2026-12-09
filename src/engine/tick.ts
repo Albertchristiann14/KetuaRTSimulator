@@ -47,6 +47,7 @@ export function akhiriMinggu(
   let kepercayaan = state.kepercayaan;
   let reputasiRW = state.reputasiRW;
   let jumlahHoaksDibiarkan = state.jumlahHoaksDibiarkan;
+  let terkenaAudit = state.terkenaAudit;
   const blokWarga: BlokWarga[] = state.blokWarga.map((b) => ({ ...b }));
   const tokohKunci: TokohKunci[] = state.tokohKunci.map((t) => ({
     ...t,
@@ -54,6 +55,10 @@ export function akhiriMinggu(
     memori: [...t.memori],
   }));
   const faksi: Faksi[] = state.faksi.map((f) => ({ ...f }));
+  const proyek = state.proyek.map((p) => ({
+    ...p,
+    efek: p.efek ? { ...p.efek } : undefined,
+  }));
   let antreanKonsekuensi: KonsekuensiTertunda[] = state.antreanKonsekuensi.map((k) => ({
     ...k,
     payload: { ...k.payload },
@@ -149,6 +154,17 @@ export function akhiriMinggu(
         if (kons.payload.deltaReputasiRW) {
           ubahReputasiRW(kons.payload.deltaReputasiRW, kons.payload.judul);
         }
+      } else if (kons.tipe === 'audit_rw') {
+        const peluangTerungkap = clamp(0.35 + state.jumlahPenggelapan * 0.15, 0.35, 0.9);
+        if (rng.chance(peluangTerungkap)) {
+          terkenaAudit = true;
+          ubahKepercayaan(-10, 'Skandal Audit RW: ditemukan selisih nota kas RT!');
+          ubahReputasiRW(-14, 'RW melayangkan peringatan keras soal laporan kas');
+          ubahKas(-300_000, 'Pengembalian selisih & sanksi administrasi Audit RW');
+          catatan.push('SKANDAL AUDIT RW! Warga heboh setelah nota ganda terbongkar.');
+        } else {
+          catatan.push('Audit rutin RW selesai tanpa temuan kuat, namun RW mulai memantau.');
+        }
       } else if (kons.tipe === 'efek_proyek') {
         if (kons.payload.deltaKas) ubahKas(kons.payload.deltaKas, kons.payload.judul);
         if (kons.payload.deltaKepercayaan) {
@@ -161,15 +177,38 @@ export function akhiriMinggu(
   }
   antreanKonsekuensi = sisaAntrean;
 
+  // 3b. Progres semua proyek yang sedang berjalan secara paralel (M2)
+  for (const p of proyek) {
+    if (p.status !== 'berjalan') continue;
+    p.progres += 1;
+    if (p.progres >= p.durasiMinggu) {
+      p.status = 'selesai';
+      catatan.push(`🎉 Proyek "${p.nama}" resmi selesai dibangun!`);
+      if (p.efek) {
+        if (p.efek.kepercayaan) ubahKepercayaan(p.efek.kepercayaan, `Proyek "${p.nama}" selesai`);
+        if (p.efek.reputasiRW) ubahReputasiRW(p.efek.reputasiRW, `Proyek "${p.nama}" diapresiasi RW`);
+        for (const b of blokWarga) {
+          if (p.efek.kepuasanBlok) b.kepuasan = clamp(b.kepuasan + p.efek.kepuasanBlok, 0, 100);
+          if (p.efek.keamananBlok) b.tingkatKeamanan = clamp(b.tingkatKeamanan + p.efek.keamananBlok, 0, 100);
+          if (p.efek.kebersihanBlok) b.tingkatKebersihan = clamp(b.tingkatKebersihan + p.efek.kebersihanBlok, 0, 100);
+        }
+      }
+    }
+  }
+
+  // Cek efek pasif proyek selesai untuk mitigasi risiko musiman
+  const adaMitigasiHujan = proyek.some((p) => p.status === 'selesai' && p.efek?.kurangiRisikoHujan);
+  const adaMitigasiMaling = proyek.some((p) => p.status === 'selesai' && p.efek?.kurangiRisikoMaling);
+
   // 4. Efek musiman ringan (PRD 7.1)
   const infoBulan = getCalendarByMonth(state.bulan);
-  if (infoBulan.musim === 'hujan' && rng.chance(0.25)) {
+  if (infoBulan.musim === 'hujan' && rng.chance(adaMitigasiHujan ? 0.1 : 0.25)) {
     for (const b of blokWarga) {
       b.tingkatKebersihan = clamp(b.tingkatKebersihan - 2, 0, 100);
     }
     ubahKepercayaan(-1, `Hujan deras (${infoBulan.namaBulan}) membuat genangan di beberapa gang`);
   }
-  if (infoBulan.tagMusim.includes('rawan_maling') && rng.chance(0.25)) {
+  if (infoBulan.tagMusim.includes('rawan_maling') && rng.chance(adaMitigasiMaling ? 0.1 : 0.25)) {
     for (const b of blokWarga) {
       b.tingkatKeamanan = clamp(b.tingkatKeamanan - 2, 0, 100);
     }
@@ -203,6 +242,13 @@ export function akhiriMinggu(
       totalIuran,
       `Iuran bulanan ${infoBulan.namaBulan} (${totalTunggakanKK} KK menunggak)`
     );
+
+    // Tambahan pemasukan pasif proyek (mis. Bank Sampah)
+    for (const p of proyek) {
+      if (p.status === 'selesai' && p.efek?.kasBulanan) {
+        ubahKas(p.efek.kasBulanan, `Hasil bulanan proyek "${p.nama}"`);
+      }
+    }
 
     const totalBiayaRutin =
       BIAYA_OPERASIONAL_BULANAN.hansip +
@@ -256,8 +302,10 @@ export function akhiriMinggu(
     kasusSelesaiIds,
     pesanWA,
     aksiWATersisa: 2,
+    proyek,
     tagihanSuapMenunggu,
     jumlahHoaksDibiarkan,
+    terkenaAudit,
     ringkasanTerakhir: ringkasan,
     selesai,
   };
